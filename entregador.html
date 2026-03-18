@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Painel do Entregador - DeliveryApp</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div id="login-section" class="login-screen">
+        <div class="login-card">
+            <h2>Acesso Entregador</h2>
+            <form id="login-form">
+                <div class="form-group">
+                    <input type="password" id="password" class="form-control" placeholder="Senha de acesso" required>
+                </div>
+                <button type="submit" class="btn btn-primary btn-block">Entrar</button>
+                <p style="margin-top: 15px; font-size: 12px; color: #888;">Dica: entregador123</p>
+            </form>
+        </div>
+    </div>
+
+    <div id="app-section" class="panel-container" style="display: none;">
+        <div class="sidebar">
+            <div class="sidebar-logo">Entregador</div>
+            <ul class="sidebar-menu">
+                <li class="active">Entregas</li>
+                <li><a href="index.html" style="color: inherit;">Sair</a></li>
+            </ul>
+        </div>
+        <div class="panel-content">
+            <h2>Pedidos para Entrega</h2>
+            <p style="margin-bottom: 30px; color: var(--text-light);">Pegue pedidos prontos e confirme a entrega com o código do cliente.</p>
+            
+            <div class="grid" id="deliveries-grid">
+                <!-- Pedidos renderizados via JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Confirmar Entrega -->
+    <div class="modal-overlay" id="confirm-modal">
+        <div class="modal">
+            <button class="modal-close" id="close-confirm">&times;</button>
+            <h2>Confirmar Entrega</h2>
+            <p style="margin-bottom: 20px;">Peça o código de 6 dígitos para o cliente.</p>
+            <form id="confirm-form">
+                <input type="hidden" id="confirm-order-id">
+                <div class="form-group">
+                    <input type="text" id="confirm-code" class="form-control" placeholder="Ex: #123456" required>
+                </div>
+                <div id="confirm-error" style="color: var(--primary); margin-bottom: 15px; display: none;">Código incorreto! Tente novamente.</div>
+                <button type="submit" class="btn btn-primary btn-block">Validar e Concluir</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="js/app.js"></script>
+    <script src="js/entregador.js"></script>
+</body>
+</html>

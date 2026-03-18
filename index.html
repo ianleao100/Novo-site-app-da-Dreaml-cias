@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dreamlícias - O Sabor dos Sonhos</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Rubik:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,400&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Rubik', 'sans-serif'] },
+          colors: {
+            brand: {
+              caramel:   '#D97706',
+              mustard:   '#E6A33E',
+              chocolate: '#3E2723',
+              olive:     '#556B2F',
+              cream:     '#FDFBF7',
+              burgundy:  '#7F1D1D',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { font-family: 'Rubik', sans-serif; background-color: #FDFBF7; color: #3E2723; }
+    ::-webkit-scrollbar { width: 8px; }
+    ::-webkit-scrollbar-track { background: #FDFBF7; }
+    ::-webkit-scrollbar-thumb { background: #EA1D2C; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #C4101E; }
+    .carousel-track { display: flex; will-change: transform; }
+    .carousel-track.animating { transition: transform 0.7s ease-in-out; }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .hero-content > * { animation: fadeUp 0.7s ease both; }
+    .hero-content > *:nth-child(1) { animation-delay: 0.1s; }
+    .hero-content > *:nth-child(2) { animation-delay: 0.25s; }
+    .hero-content > *:nth-child(3) { animation-delay: 0.4s; }
+  </style>
+</head>
+<body class="bg-brand-cream overflow-x-hidden">
+
+  <!-- ===== 1. HERO ===== -->
+  <section class="relative w-full h-screen min-h-[600px] flex items-center justify-center overflow-hidden">
+    <div class="absolute inset-0 z-0">
+      <img src="https://i.ibb.co/Vc7GNht0/variedade-de-pedacos-de-bolo-3.jpg"
+           alt="Variedade de doces" class="w-full h-full object-cover" />
+      <div class="absolute inset-0 bg-black/70 backdrop-blur-[1px]"></div>
+    </div>
+
+    <!-- Logo topo esquerdo -->
+    <div class="absolute top-8 left-8 md:top-12 md:left-12 z-20">
+      <img src="https://i.ibb.co/67RjjZW5/Nome-Dreaml-cias-em-Branco-png.png"
+           alt="Dreamlícias Logo" class="h-10 md:h-14 w-auto object-contain drop-shadow-md" />
+    </div>
+
+    <div class="relative z-10 text-center px-4 max-w-4xl mx-auto flex flex-col items-center gap-8 hero-content">
+      <h1 class="text-5xl md:text-7xl lg:text-8xl text-white font-bold tracking-tight drop-shadow-2xl leading-tight"
+          style="text-shadow: 2px 4px 16px rgba(0,0,0,0.8);">
+        O Sabor dos Sonhos
+      </h1>
+      <div class="w-32 h-1 bg-brand-mustard rounded-full shadow-lg"></div>
+      <a href="cardapio.html"
+         class="mt-4 bg-red-600 hover:bg-red-700 text-white font-bold text-lg md:text-xl py-4 px-12 rounded-2xl transition-all shadow-xl hover:shadow-2xl hover:scale-105 border-2 border-white/20 uppercase tracking-widest ring-4 ring-black/20">
+        Fazer Pedido
+      </a>
+    </div>
+  </section>
+
+  <!-- ===== 2. CARROSSEL: OS MAIS QUERIDINHOS ===== -->
+  <section class="py-20 bg-stone-50 border-b border-stone-200 overflow-hidden">
+    <div class="max-w-7xl mx-auto px-4">
+      <div class="text-center mb-12">
+        <h2 class="text-3xl md:text-5xl font-bold text-brand-chocolate mb-3">Os Mais Queridinhos</h2>
+        <div class="w-24 h-1 bg-brand-mustard mx-auto rounded-full"></div>
+        <p class="text-stone-500 max-w-2xl mx-auto mt-4">Os favoritos dos nossos clientes, preparados diariamente com muito carinho.</p>
+      </div>
+
+      <div class="relative group">
+        <button onclick="favPrev()"
+          class="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-4 md:-translate-x-12 z-20 bg-brand-chocolate text-brand-mustard p-3 rounded-full shadow-xl hover:scale-110 transition-all opacity-0 group-hover:opacity-100 text-2xl font-bold leading-none">
+          ‹
+        </button>
+        <button onclick="favNext()"
+          class="absolute right-0 top-1/2 -translate-y-1/2 translate-x-4 md:translate-x-12 z-20 bg-brand-chocolate text-brand-mustard p-3 rounded-full shadow-xl hover:scale-110 transition-all opacity-0 group-hover:opacity-100 text-2xl font-bold leading-none">
+          ›
+        </button>
+        <div class="overflow-hidden py-4 w-full">
+          <div id="fav-track" class="carousel-track"></div>
+        </div>
+      </div>
+
+      <div class="mt-12 text-center">
+        <a href="cardapio.html"
+           class="bg-brand-mustard text-brand-chocolate hover:bg-brand-caramel hover:text-white font-bold text-lg py-4 px-12 rounded-full shadow-xl hover:shadow-2xl hover:-translate-y-1 transition-all uppercase tracking-widest inline-block">
+          Ver Cardápio
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 3. COMO FUNCIONA (do app novo) ===== -->
+  <section class="py-24 bg-white border-b border-stone-100">
+    <div class="max-w-5xl mx-auto px-4">
+      <h2 class="text-4xl md:text-5xl font-bold text-brand-chocolate text-center mb-3">Como Funciona</h2>
+      <p class="text-center text-stone-500 text-lg mb-20">Pedido feito em 3 passos simples</p>
+
+      <div class="relative grid grid-cols-1 md:grid-cols-3 gap-8">
+        <!-- Linha conectora -->
+        <div class="hidden md:block absolute top-12 left-[calc(16.5%+20px)] right-[calc(16.5%+20px)] h-0.5 bg-gradient-to-r from-red-600 to-red-400 opacity-20"></div>
+
+        <div class="relative text-center bg-stone-50 rounded-2xl p-10 hover:bg-white hover:shadow-xl hover:-translate-y-1 transition-all duration-300">
+          <span class="absolute -top-4 left-1/2 -translate-x-1/2 w-8 h-8 bg-red-600 text-white rounded-full text-sm font-bold flex items-center justify-center">1</span>
+          <span class="text-5xl block mb-5">🍔</span>
+          <h3 class="text-xl font-bold text-brand-chocolate mb-3">Escolha</h3>
+          <p class="text-stone-500 text-sm leading-relaxed">Navegue pelo nosso cardápio e escolha seus itens favoritos.</p>
+        </div>
+
+        <div class="relative text-center bg-stone-50 rounded-2xl p-10 hover:bg-white hover:shadow-xl hover:-translate-y-1 transition-all duration-300">
+          <span class="absolute -top-4 left-1/2 -translate-x-1/2 w-8 h-8 bg-red-600 text-white rounded-full text-sm font-bold flex items-center justify-center">2</span>
+          <span class="text-5xl block mb-5">📱</span>
+          <h3 class="text-xl font-bold text-brand-chocolate mb-3">Peça</h3>
+          <p class="text-stone-500 text-sm leading-relaxed">Finalize o pedido e receba um código de confirmação exclusivo.</p>
+        </div>
+
+        <div class="relative text-center bg-stone-50 rounded-2xl p-10 hover:bg-white hover:shadow-xl hover:-translate-y-1 transition-all duration-300">
+          <span class="absolute -top-4 left-1/2 -translate-x-1/2 w-8 h-8 bg-red-600 text-white rounded-full text-sm font-bold flex items-center justify-center">3</span>
+          <span class="text-5xl block mb-5">🛵</span>
+          <h3 class="text-xl font-bold text-brand-chocolate mb-3">Receba</h3>
+          <p class="text-stone-500 text-sm leading-relaxed">Informe o código ao entregador e aproveite sua refeição!</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 4. DEPOIMENTOS ===== -->
+  <section class="py-24 bg-white border-b border-stone-100 overflow-hidden">
+    <div class="max-w-7xl mx-auto px-4">
+      <div class="text-center mb-16">
+        <h2 class="text-3xl md:text-5xl font-bold text-brand-chocolate mb-3">Quem Provou Amou</h2>
+        <div class="w-24 h-1 bg-brand-mustard mx-auto rounded-full"></div>
+      </div>
+      <div class="relative group">
+        <button onclick="testPrev()"
+          class="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-4 md:-translate-x-12 z-20 bg-stone-100 text-brand-chocolate border border-stone-200 p-3 rounded-full shadow-lg hover:scale-110 transition-all opacity-0 group-hover:opacity-100 text-2xl font-bold leading-none">
+          ‹
+        </button>
+        <button onclick="testNext()"
+          class="absolute right-0 top-1/2 -translate-y-1/2 translate-x-4 md:translate-x-12 z-20 bg-stone-100 text-brand-chocolate border border-stone-200 p-3 rounded-full shadow-lg hover:scale-110 transition-all opacity-0 group-hover:opacity-100 text-2xl font-bold leading-none">
+          ›
+        </button>
+        <div class="overflow-hidden py-8 -mx-4 px-4">
+          <div id="test-track" class="carousel-track"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 5. INSTAGRAM ===== -->
+  <section class="py-24 bg-stone-50 border-y border-stone-100">
+    <div class="max-w-7xl mx-auto px-4">
+      <div class="text-center mb-12">
+        <h2 class="text-3xl md:text-5xl font-bold text-brand-chocolate mb-4">📸 Siga a Gente nas Redes Sociais</h2>
+        <p class="text-stone-500 max-w-xl mx-auto">Bastidores, lançamentos e muita doçura. Acompanhe nosso dia a dia no Instagram.</p>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-12 max-w-xl md:max-w-none mx-auto" id="insta-grid"></div>
+      <div class="text-center">
+        <a href="https://instagram.com/dreamlicias" target="_blank" rel="noreferrer"
+           class="inline-flex items-center gap-2 bg-brand-chocolate text-brand-mustard hover:bg-stone-800 font-bold py-4 px-10 rounded-full transition-all shadow-lg hover:shadow-xl hover:-translate-y-1 uppercase tracking-wider">
+          📸 @Dreamlícias no Instagram
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 6. NOSSA HISTÓRIA ===== -->
+  <section class="py-24 bg-white border-t border-stone-200">
+    <div class="max-w-7xl mx-auto px-4">
+      <div class="text-center mb-16">
+        <h2 class="text-4xl md:text-5xl font-bold text-brand-chocolate mb-4">Nossa História</h2>
+        <div class="w-24 h-1 bg-brand-mustard mx-auto"></div>
+      </div>
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-20 items-center">
+        <div class="relative h-[400px] lg:h-[600px] w-full rounded-tr-[5rem] rounded-bl-[5rem] overflow-hidden shadow-2xl" style="transform:rotate(1deg); transition: transform 0.7s;">
+          <img src="https://i.ibb.co/TxVWbKrk/Captura-de-tela-2025-12-08-180520.png"
+               alt="Nossa Cozinha" class="w-full h-full object-cover" style="filter:sepia(0.2);" />
+          <div class="absolute inset-0 bg-brand-chocolate/10 pointer-events-none"></div>
+        </div>
+        <div class="flex flex-col gap-6">
+          <div class="inline-flex items-center gap-2 text-brand-olive font-bold uppercase tracking-wider text-sm">
+            🍽️ <span>Desde 2015</span>
+          </div>
+          <h3 class="text-4xl md:text-5xl font-bold text-brand-chocolate leading-tight">
+            Começando com um <span class="text-brand-mustard italic">Sonho</span> e um Forno.
+          </h3>
+          <div class="w-16 h-1 bg-brand-olive mb-2"></div>
+          <div class="text-stone-600 space-y-4 leading-relaxed text-lg font-light">
+            <p>A Dreamlícias não começou em uma grande fábrica, mas sim em uma pequena cozinha familiar, cheia de farinha, risadas e cheiro de bolo assando.</p>
+            <p>Acreditamos que cada doce carrega uma memória. O brigadeiro que lembra a infância, o bolo que celebra conquistas e o café que aquece a alma.</p>
+            <p>Hoje, crescemos, mas nossa essência continua a mesma: amor em cada detalhe e sabor que abraça.</p>
+          </div>
+          <div class="pt-4">
+            <p class="font-bold text-2xl text-brand-chocolate italic">"Cozinhar é uma forma de amar os outros."</p>
+            <p class="text-stone-400 text-sm mt-2">— Família Dreamlícias</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 7. VENHA NOS VISITAR ===== -->
+  <section class="py-24 bg-brand-cream border-t border-stone-200">
+    <div class="max-w-7xl mx-auto px-4">
+      <div class="text-center mb-16">
+        <h2 class="text-4xl md:text-5xl font-bold text-brand-chocolate mb-4">Venha Nos Visitar</h2>
+        <div class="w-24 h-1 bg-brand-mustard mx-auto"></div>
+      </div>
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-16 items-start">
+        <div class="bg-white p-10 rounded-3xl border border-stone-100 shadow-xl order-2 lg:order-1">
+          <p class="text-stone-600 mb-8 leading-relaxed font-bold text-lg italic text-brand-mustard">
+            "Te esperamos para uma Dreamlícia de experiência!"
+          </p>
+          <div class="space-y-6">
+            <div class="flex items-start gap-4">
+              <span class="text-brand-mustard text-xl mt-1">📍</span>
+              <div>
+                <h4 class="font-bold text-brand-chocolate">Nossa Loja Física</h4>
+                <p class="text-stone-500 text-sm">Em Frente a Praça. Na esquina —<br>Av. Petrônio Portela, Guanambi, BA<br>CEP: 46430-000</p>
+              </div>
+            </div>
+            <div class="flex items-start gap-4">
+              <span class="text-brand-mustard text-xl mt-1">🕐</span>
+              <div>
+                <h4 class="font-bold text-brand-chocolate">Horário de Funcionamento</h4>
+                <p class="text-stone-500 text-sm">Terça a Sábado: 11:00h às 21:00h</p>
+                <p class="text-stone-500 text-sm">Domingo: 11:00h às 19:00h</p>
+                <p class="text-sm font-medium" style="color:#7F1D1D">Segunda-feira: Fechado</p>
+              </div>
+            </div>
+            <div class="flex items-start gap-4">
+              <span class="text-brand-mustard text-xl mt-1">📞</span>
+              <div>
+                <h4 class="font-bold text-brand-chocolate">Telefone / WhatsApp</h4>
+                <p class="text-stone-500 text-sm">+55 77 99107-4047</p>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="h-[500px] w-full rounded-3xl overflow-hidden shadow-inner border-8 border-white order-1 lg:order-2" style="transform: rotate(1deg);">
+          <iframe src="https://maps.google.com/maps?q=Av.+Petr%C3%B4nio+Portela,+Guanambi,+BA&z=15&output=embed"
+                  width="100%" height="100%" style="border:0; filter:grayscale(0.1) sepia(0.1);"
+                  allowfullscreen loading="lazy" title="Mapa Dreamlícias"></iframe>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== FOOTER ===== -->
+  <footer class="bg-stone-900 text-stone-400 py-12 border-t border-stone-800">
+    <div class="max-w-7xl mx-auto px-4 flex flex-col md:flex-row justify-between items-center gap-8">
+      <div class="text-center md:text-left">
+        <p class="font-bold text-lg text-brand-cream mb-1">Dreamlícias</p>
+        <p class="text-xs opacity-60">&copy; 2024. Feito com ❤️ e carinho.</p>
+      </div>
+      <nav class="flex flex-wrap justify-center gap-8 text-sm font-medium">
+        <a href="cardapio.html"   class="hover:text-brand-mustard transition-colors">Cardápio / Pedidos</a>
+        <a href="cozinha.html"    class="hover:text-brand-mustard transition-colors">Área da Cozinha</a>
+        <a href="entregador.html" class="hover:text-brand-mustard transition-colors">Área do Entregador</a>
+        <a href="admin.html"      class="hover:text-brand-mustard transition-colors">Dashboard Administrativo</a>
+      </nav>
+    </div>
+  </footer>
+
+  <!-- ===== JAVASCRIPT ===== -->
+  <script>
+    const FAVORITES = [
+      { name: 'Bolo de Cenoura',     img: 'https://picsum.photos/600/600?random=10' },
+      { name: 'Tartelette de Limão', img: 'https://picsum.photos/600/600?random=11' },
+      { name: 'Brigadeiro Belga',    img: 'https://picsum.photos/600/600?random=12' },
+      { name: 'Éclair de Café',      img: 'https://picsum.photos/600/600?random=13' },
+      { name: 'Mil Folhas',          img: 'https://picsum.photos/600/600?random=14' },
+      { name: 'Red Velvet',          img: 'https://picsum.photos/600/600?random=15' },
+    ];
+
+    const TESTIMONIALS = [
+      { name: 'Maria Silva',  stars: 5, text: 'O melhor bolo de cenoura da vida! A cobertura é sensacional e me lembrou a infância.' },
+      { name: 'João Pedro',   stars: 5, text: 'Atendimento impecável e o ambiente é super acolhedor. Recomendo de olhos fechados!' },
+      { name: 'Ana Clara',    stars: 5, text: 'Encomendei para o aniversário da minha filha e foi um sucesso absoluto. Todos amaram.' },
+      { name: 'Lucas M.',     stars: 5, text: 'O café é perfeito e os doces são verdadeiras obras de arte. Voltarei sempre.' },
+      { name: 'Fernanda T.',  stars: 5, text: 'Viciada na Tartelette de Limão. Equilíbrio perfeito de acidez e doçura.' },
+      { name: 'Ricardo O.',   stars: 5, text: 'Preço justo pela qualidade entregue. Ingredientes de primeira linha.' },
+      { name: 'Patrícia L.',  stars: 5, text: 'Lugar lindo, instagramável e com sabores incríveis. Experiência completa.' },
+      { name: 'Beatriz G.',   stars: 5, text: 'A entrega foi super rápida e chegou tudo perfeito, sem desmontar nada.' },
+    ];
+
+    const INSTA = [
+      { img: 'https://picsum.photos/600/600?random=30', likes: '1.2k' },
+      { img: 'https://picsum.photos/600/600?random=31', likes: '856'  },
+      { img: 'https://picsum.photos/600/600?random=32', likes: '2.4k' },
+      { img: 'https://picsum.photos/600/600?random=33', likes: '943'  },
+      { img: 'https://picsum.photos/600/600?random=34', likes: '3.1k' },
+      { img: 'https://i.ibb.co/TxVWbKrk/Captura-de-tela-2025-12-08-180520.png', likes: '1.5k' },
+    ];
+
+    // ---- INSTAGRAM GRID ----
+    const instaGrid = document.getElementById('insta-grid');
+    INSTA.forEach(p => {
+      instaGrid.innerHTML += `
+        <a href="https://instagram.com/dreamlicias" target="_blank" rel="noreferrer"
+           class="block group relative aspect-square overflow-hidden md:rounded-xl shadow-sm hover:shadow-xl transition-all cursor-pointer bg-stone-100">
+          <img src="${p.img}" alt="Instagram Post" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" />
+          <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center text-white">
+            <span class="font-bold text-lg">❤️ ${p.likes}</span>
+          </div>
+        </a>`;
+    });
+
+    // ---- CARROSSEL GENÉRICO ----
+    function makeCarousel(items, trackId, renderFn) {
+      let current = 0;
+      let busy = false;
+
+      function perScreen() {
+        if (window.innerWidth < 640)  return 1;
+        if (window.innerWidth < 1024) return 2;
+        return 3;
+      }
+
+      const track = document.getElementById(trackId);
+
+      function buildTrack() {
+        const ps = perScreen();
+        const extended = [...items, ...items.slice(0, ps)];
+        track.innerHTML = '';
+        extended.forEach(item => {
+          const div = document.createElement('div');
+          div.className = 'flex-shrink-0 px-4';
+          div.style.width = `${100 / ps}%`;
+          div.innerHTML = renderFn(item);
+          track.appendChild(div);
+        });
+        track.classList.remove('animating');
+        track.style.transform = `translateX(-${current * (100 / ps)}%)`;
+      }
+
+      function move(n) {
+        if (busy) return;
+        const ps = perScreen();
+        const next = current + n;
+        if (next < 0) return;
+        current = next;
+        track.classList.add('animating');
+        track.style.transform = `translateX(-${current * (100 / ps)}%)`;
+
+        if (current >= items.length) {
+          busy = true;
+          setTimeout(() => {
+            track.classList.remove('animating');
+            current = 0;
+            track.style.transform = 'translateX(0)';
+            busy = false;
+          }, 720);
+        }
+      }
+
+      buildTrack();
+      window.addEventListener('resize', () => { current = 0; buildTrack(); });
+      return { next: () => move(1), prev: () => move(-1) };
+    }
+
+    // ---- FAVORITOS ----
+    const fav = makeCarousel(FAVORITES, 'fav-track', item => `
+      <div onclick="location.href='cardapio.html'"
+           class="relative h-[400px] w-full rounded-3xl overflow-hidden cursor-pointer group/card shadow-lg hover:shadow-2xl transition-all duration-300">
+        <img src="${item.img}" alt="${item.name}"
+             class="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover/card:scale-110" />
+        <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent opacity-90"></div>
+        <div class="absolute bottom-0 left-0 right-0 p-8 text-center">
+          <h3 class="text-3xl font-bold text-white drop-shadow-md tracking-tight mb-2">${item.name}</h3>
+          <div class="w-12 h-1 bg-brand-mustard mx-auto rounded-full opacity-0 group-hover/card:opacity-100 transition-opacity duration-500"></div>
+        </div>
+      </div>`);
+
+    function favNext() { fav.next(); }
+    function favPrev() { fav.prev(); }
+
+    // ---- DEPOIMENTOS ----
+    const test = makeCarousel(TESTIMONIALS, 'test-track', item => `
+      <div class="bg-stone-50 rounded-3xl p-8 border border-stone-100 shadow-sm hover:shadow-lg transition-all flex flex-col justify-between" style="min-height:220px;">
+        <div>
+          <div class="flex gap-1 mb-4 text-brand-mustard text-lg">${'⭐'.repeat(item.stars)}</div>
+          <p class="text-stone-600 italic">${item.text}</p>
+        </div>
+        <div class="mt-6 pt-4 border-t border-stone-200">
+          <p class="font-bold text-brand-chocolate">${item.name}</p>
+          <p class="text-xs text-stone-400">Cliente Verificado</p>
+        </div>
+      </div>`);
+
+    function testNext() { test.next(); }
+    function testPrev() { test.prev(); }
+
+    // ---- AUTO-PLAY ----
+    setInterval(() => fav.next(), 3000);
+    setInterval(() => test.next(), 3500);
+  </script>
+
+</body>
+</html>

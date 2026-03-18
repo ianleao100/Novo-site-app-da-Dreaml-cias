@@ -1,0 +1,1082 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Cardápio - Dreamlícias</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Rubik','sans-serif'] },
+          colors: { primary: '#EA1D2C', 'primary-dark': '#C4101E' }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { font-family: 'Rubik', sans-serif; }
+    .icon { font-family: 'Material Symbols Outlined'; font-weight: normal; font-style: normal; font-size: 24px; line-height: 1; letter-spacing: normal; text-transform: none; display: inline-block; white-space: nowrap; word-wrap: normal; direction: ltr; -webkit-font-feature-settings: 'liga'; font-feature-settings: 'liga'; -webkit-font-smoothing: antialiased; }
+    .icon-fill { font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-thumb { background: #EA1D2C; border-radius: 3px; }
+    @keyframes slideUp { from { transform: translateY(100%); opacity:0; } to { transform: translateY(0); opacity:1; } }
+    @keyframes slideIn { from { transform: translateX(100%); opacity:0; } to { transform: translateX(0); opacity:1; } }
+    @keyframes fadeIn { from { opacity:0; } to { opacity:1; } }
+    @keyframes pulse-dot { 0%,100% { opacity:1; } 50% { opacity:0.4; } }
+    .animate-slide-up { animation: slideUp 0.3s ease-out; }
+    .animate-slide-in { animation: slideIn 0.25s ease-out; }
+    .animate-fade-in { animation: fadeIn 0.3s ease; }
+    .pulse-dot { animation: pulse-dot 1.5s infinite; }
+    /* Ping animation for active step */
+    @keyframes ping { 75%,100% { transform: scale(2); opacity:0; } }
+    .animate-ping { animation: ping 1s cubic-bezier(0,0,0.2,1) infinite; }
+    @keyframes pulse { 0%,100%{ opacity:1; } 50%{ opacity:.5; } }
+    .animate-pulse { animation: pulse 2s cubic-bezier(.4,0,.6,1) infinite; }
+  </style>
+</head>
+<body class="bg-gray-50 text-gray-900 overflow-x-hidden">
+
+<!-- ═══════════════════════════════════════════════
+     VIEW: MENU PRINCIPAL
+═══════════════════════════════════════════════ -->
+<div id="view-menu" class="view min-h-screen flex flex-col pb-24">
+
+  <!-- Header fixo -->
+  <header class="sticky top-0 z-50 bg-white shadow-sm">
+    <div class="flex items-center justify-between px-4 py-3">
+      <button onclick="openDrawer()" class="w-10 h-10 flex items-center justify-center rounded-full hover:bg-gray-100 transition-colors">
+        <span class="icon">menu</span>
+      </button>
+      <h1 class="text-xl font-extrabold tracking-tight text-primary">Dreamlícias</h1>
+      <button onclick="goTo('profile')" class="w-10 h-10 flex items-center justify-center overflow-hidden rounded-full p-[2px] bg-gradient-to-tr from-yellow-400 via-orange-500 to-red-600">
+        <div id="header-avatar" class="w-full h-full rounded-full bg-white flex items-center justify-center">
+          <span class="icon text-gray-700" style="font-size:20px">person</span>
+        </div>
+      </button>
+    </div>
+    <!-- Busca -->
+    <div class="px-4 pb-3">
+      <div class="relative">
+        <span class="icon absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" style="font-size:20px">search</span>
+        <input id="search-input" type="text" placeholder="O que você procura hoje?"
+          class="w-full pl-10 pr-4 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-1 focus:ring-primary"
+          oninput="renderProducts()"/>
+      </div>
+    </div>
+    <!-- Categorias -->
+    <div id="category-tabs" class="flex gap-2 px-4 pb-3 overflow-x-auto no-scrollbar"></div>
+  </header>
+
+  <!-- Carrossel "Favoritos do Mês" -->
+  <section id="featured-section" class="mt-4 hidden">
+    <div class="flex items-center px-4 pb-2">
+      <h2 class="text-lg font-bold flex items-center gap-2">
+        <span class="icon icon-fill text-yellow-400" style="font-size:22px">star</span> Favoritos do Mês
+      </h2>
+    </div>
+    <div id="featured-carousel" class="flex overflow-x-auto gap-4 px-4 pb-4 no-scrollbar snap-x snap-mandatory"></div>
+  </section>
+
+  <!-- Grid de Produtos -->
+  <div id="products-container" class="flex-1 px-4 mt-4"></div>
+
+  <!-- Botão Flutuante do Carrinho -->
+  <div id="cart-fab" class="hidden fixed bottom-6 left-4 right-4 z-50">
+    <button onclick="goTo('cart')" class="w-full bg-primary hover:bg-primary-dark text-white font-bold py-4 rounded-2xl shadow-lg shadow-red-500/30 flex items-center justify-between px-6 transition-all active:scale-95">
+      <div class="flex items-center gap-3">
+        <span class="icon" style="font-size:22px">shopping_cart</span>
+        <span id="fab-count" class="bg-white text-primary text-xs font-black px-2 py-0.5 rounded-full">0</span>
+      </div>
+      <span class="text-base font-bold">Ver Carrinho</span>
+      <span id="fab-total" class="font-bold">R$ 0,00</span>
+    </button>
+  </div>
+</div>
+
+<!-- Drawer de Navegação -->
+<div id="drawer-overlay" class="fixed inset-0 z-[80] bg-black/50 hidden animate-fade-in" onclick="closeDrawer()"></div>
+<div id="drawer" class="fixed top-0 left-0 bottom-0 z-[90] w-72 bg-white shadow-2xl -translate-x-full transition-transform duration-300 flex flex-col">
+  <div class="p-6 bg-primary text-white">
+    <h2 class="text-xl font-black">Dreamlícias</h2>
+    <p class="text-sm opacity-80 mt-1">O Sabor dos Sonhos</p>
+  </div>
+  <nav class="flex-1 p-4 flex flex-col gap-1">
+    <button onclick="closeDrawer(); goTo('menu')" class="flex items-center gap-3 p-3 rounded-xl hover:bg-gray-50 font-medium text-gray-700">
+      <span class="icon text-primary">restaurant_menu</span> Cardápio
+    </button>
+    <button onclick="closeDrawer(); goTo('orders')" class="flex items-center gap-3 p-3 rounded-xl hover:bg-gray-50 font-medium text-gray-700">
+      <span class="icon text-primary">receipt_long</span> Meus Pedidos
+    </button>
+    <button onclick="closeDrawer(); goTo('reviews')" class="flex items-center gap-3 p-3 rounded-xl hover:bg-gray-50 font-medium text-gray-700">
+      <span class="icon text-primary">star</span> Avaliações
+    </button>
+    <button onclick="closeDrawer(); goTo('profile')" class="flex items-center gap-3 p-3 rounded-xl hover:bg-gray-50 font-medium text-gray-700">
+      <span class="icon text-primary">person</span> Meu Perfil
+    </button>
+  </nav>
+  <div class="p-4 border-t">
+    <a href="index.html" class="flex items-center gap-3 p-3 text-gray-500 hover:text-primary transition-colors">
+      <span class="icon">arrow_back</span> Voltar ao Início
+    </a>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════
+     VIEW: CARRINHO
+═══════════════════════════════════════════════ -->
+<div id="view-cart" class="view hidden min-h-screen flex flex-col bg-gray-50">
+  <header class="sticky top-0 z-40 bg-white/90 backdrop-blur border-b border-black/5">
+    <div class="flex items-center px-4 py-3">
+      <button onclick="goTo('menu')" class="w-10 h-10 flex items-center justify-center rounded-full hover:bg-gray-100">
+        <span class="icon">arrow_back</span>
+      </button>
+      <h1 class="flex-1 text-center font-bold text-lg pr-10">Revisar Pedido</h1>
+    </div>
+  </header>
+  <main class="flex-1 flex flex-col gap-5 p-4 pb-36">
+    <h2 class="font-semibold text-base px-1">Itens do Pedido</h2>
+    <div id="cart-items-list" class="flex flex-col gap-3"></div>
+    <div id="cart-empty" class="hidden text-center py-16 text-gray-400">
+      <span class="icon text-6xl block mb-3">shopping_cart</span>
+      <p class="font-medium">Seu carrinho está vazio.</p>
+    </div>
+    <!-- Observações -->
+    <div id="cart-notes-section" class="flex flex-col gap-2">
+      <h2 class="font-semibold text-base px-1">Observações</h2>
+      <textarea id="order-notes" rows="3" placeholder="Ex: Tirar a cebola, caprichar no molho..."
+        class="w-full bg-white rounded-xl border border-gray-200 p-4 text-sm focus:outline-none focus:ring-1 focus:ring-primary resize-none shadow-sm"></textarea>
+    </div>
+    <!-- Resumo -->
+    <div id="cart-summary" class="bg-white p-6 rounded-2xl shadow-sm border border-black/5">
+      <h2 class="font-bold mb-4">Resumo do Pedido</h2>
+      <div class="space-y-3 text-sm">
+        <div class="flex justify-between text-gray-500"><span>Subtotal</span><span id="summary-subtotal" class="font-bold text-gray-900">R$ 0,00</span></div>
+        <div class="flex justify-between text-gray-500"><span>Taxa de entrega</span><span class="font-bold text-gray-900">R$ 5,00</span></div>
+      </div>
+      <div class="my-4 border-t border-gray-100"></div>
+      <div class="flex justify-between items-center">
+        <span class="font-bold text-lg">Total</span>
+        <span id="summary-total" class="font-bold text-xl text-primary">R$ 0,00</span>
+      </div>
+    </div>
+  </main>
+  <div class="fixed bottom-0 left-0 right-0 bg-white border-t border-black/5 px-4 pt-4 pb-8 z-50">
+    <button id="btn-to-delivery" onclick="goTo('delivery')"
+      class="w-full bg-primary hover:bg-primary-dark text-white font-bold py-4 rounded-xl shadow-lg shadow-red-500/20 flex items-center justify-between px-6 transition-all active:scale-95">
+      <span>Continuar para Entrega</span>
+      <div class="flex items-center gap-2">
+        <span id="cart-total-fab">R$ 0,00</span>
+        <span class="icon">arrow_forward</span>
+      </div>
+    </button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════
+     VIEW: ENTREGA (ENDEREÇO)
+═══════════════════════════════════════════════ -->
+<div id="view-delivery" class="view hidden min-h-screen flex flex-col bg-gray-50">
+  <header class="sticky top-0 z-40 bg-white/90 backdrop-blur border-b border-black/5">
+    <div class="flex items-center px-4 py-3">
+      <button onclick="goTo('cart')" class="w-10 h-10 flex items-center justify-center rounded-full hover:bg-gray-100">
+        <span class="icon">arrow_back</span>
+      </button>
+      <h1 class="flex-1 text-center font-bold text-lg pr-10">Endereço de Entrega</h1>
+    </div>
+  </header>
+  <main class="flex-1 p-4 flex flex-col gap-5 pb-36">
+    <!-- Método de entrega -->
+    <div class="flex gap-3">
+      <button id="btn-delivery-method" onclick="setDeliveryMethod('delivery')"
+        class="flex-1 flex items-center gap-3 p-4 bg-white rounded-2xl border-2 border-primary shadow-sm font-semibold text-primary transition-all">
+        <span class="icon">two_wheeler</span> Entrega
+      </button>
+      <button id="btn-pickup-method" onclick="setDeliveryMethod('pickup')"
+        class="flex-1 flex items-center gap-3 p-4 bg-white rounded-2xl border-2 border-gray-200 font-semibold text-gray-500 transition-all">
+        <span class="icon">storefront</span> Retirada
+      </button>
+    </div>
+
+    <!-- Formulário de endereço -->
+    <div id="address-form-section" class="bg-white rounded-2xl p-5 shadow-sm border border-black/5 flex flex-col gap-4">
+      <h3 class="font-bold text-base">Dados de Entrega</h3>
+      <div class="flex flex-col gap-1">
+        <label class="text-xs font-bold text-gray-500 uppercase tracking-wider">Nome Completo</label>
+        <input id="d-name" type="text" placeholder="Seu nome" class="w-full border border-gray-200 rounded-xl p-3.5 text-sm focus:outline-none focus:ring-1 focus:ring-primary"/>
+      </div>
+      <div class="flex flex-col gap-1">
+        <label class="text-xs font-bold text-gray-500 uppercase tracking-wider">Telefone / WhatsApp</label>
+        <input id="d-phone" type="tel" placeholder="(77) 99999-9999" class="w-full border border-gray-200 rounded-xl p-3.5 text-sm focus:outline-none focus:ring-1 focus:ring-primary"/>
+      </div>
+      <div class="flex flex-col gap-1">
+        <label class="text-xs font-bold text-gray-500 uppercase tracking-wider">Rua e Número</label>
+        <input id="d-street" type="text" placeholder="Ex: Rua das Flores, 123" class="w-full border border-gray-200 rounded-xl p-3.5 text-sm focus:outline-none focus:ring-1 focus:ring-primary"/>
+      </div>
+      <div class="flex gap-3">
+        <div class="flex flex-col gap-1 flex-1">
+          <label class="text-xs font-bold text-gray-500 uppercase tracking-wider">Bairro</label>
+          <input id="d-district" type="text" placeholder="Bairro" class="w-full border border-gray-200 rounded-xl p-3.5 text-sm focus:outline-none focus:ring-1 focus:ring-primary"/>
+        </div>
+        <div class="flex flex-col gap-1 w-28">
+          <label class="text-xs font-bold text-gray-500 uppercase tracking-wider">Complemento</label>
+          <input id="d-complement" type="text" placeholder="Apt, Bl..." class="w-full border border-gray-200 rounded-xl p-3.5 text-sm focus:outline-none focus:ring-1 focus:ring-primary"/>
+        </div>
+      </div>
+      <div class="flex flex-col gap-1">
+        <label class="text-xs font-bold text-gray-500 uppercase tracking-wider">Referência</label>
+        <input id="d-reference" type="text" placeholder="Perto de..." class="w-full border border-gray-200 rounded-xl p-3.5 text-sm focus:outline-none focus:ring-1 focus:ring-primary"/>
+      </div>
+    </div>
+  </main>
+  <div class="fixed bottom-0 left-0 right-0 bg-white border-t border-black/5 px-4 pt-4 pb-8 z-50">
+    <button onclick="goToPayment()"
+      class="w-full bg-primary hover:bg-primary-dark text-white font-bold py-4 rounded-xl shadow-lg shadow-red-500/20 flex items-center justify-between px-6 transition-all active:scale-95">
+      <span>Continuar para Pagamento</span>
+      <span class="icon">arrow_forward</span>
+    </button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════
+     VIEW: PAGAMENTO
+═══════════════════════════════════════════════ -->
+<div id="view-payment" class="view hidden min-h-screen flex flex-col bg-gray-50">
+  <header class="sticky top-0 z-40 bg-white/90 backdrop-blur border-b border-black/5">
+    <div class="flex items-center px-4 py-3">
+      <button onclick="goTo('delivery')" class="w-10 h-10 flex items-center justify-center rounded-full hover:bg-gray-100">
+        <span class="icon">arrow_back</span>
+      </button>
+      <h1 class="flex-1 text-center font-bold text-lg pr-10">Forma de Pagamento</h1>
+    </div>
+  </header>
+  <main class="flex-1 p-4 flex flex-col gap-5 pb-36">
+    <div class="flex flex-col gap-3">
+      <h2 class="font-semibold text-base px-1">Escolha como pagar</h2>
+
+      <!-- Opções de pagamento -->
+      <div class="flex flex-col gap-3" id="payment-options">
+        <button onclick="selectPayment('Cartão de Crédito')" data-payment="Cartão de Crédito"
+          class="payment-opt flex items-center gap-4 p-4 bg-white rounded-2xl border-2 border-gray-200 shadow-sm text-left transition-all hover:border-primary group">
+          <div class="w-10 h-10 rounded-xl bg-blue-50 flex items-center justify-center">
+            <span class="icon text-blue-500">credit_card</span>
+          </div>
+          <div class="flex-1">
+            <p class="font-bold text-sm">Cartão de Crédito</p>
+            <p class="text-xs text-gray-400">Visa, Mastercard, Elo</p>
+          </div>
+          <span class="icon text-gray-300 group-[.selected]:text-primary">radio_button_checked</span>
+        </button>
+
+        <button onclick="selectPayment('Cartão de Débito')" data-payment="Cartão de Débito"
+          class="payment-opt flex items-center gap-4 p-4 bg-white rounded-2xl border-2 border-gray-200 shadow-sm text-left transition-all hover:border-primary group">
+          <div class="w-10 h-10 rounded-xl bg-green-50 flex items-center justify-center">
+            <span class="icon text-green-500">payment</span>
+          </div>
+          <div class="flex-1">
+            <p class="font-bold text-sm">Cartão de Débito</p>
+            <p class="text-xs text-gray-400">Débito na hora</p>
+          </div>
+          <span class="icon text-gray-300 group-[.selected]:text-primary">radio_button_unchecked</span>
+        </button>
+
+        <button onclick="selectPayment('Pix')" data-payment="Pix"
+          class="payment-opt flex items-center gap-4 p-4 bg-white rounded-2xl border-2 border-gray-200 shadow-sm text-left transition-all hover:border-primary group">
+          <div class="w-10 h-10 rounded-xl bg-teal-50 flex items-center justify-center">
+            <span class="icon text-teal-500">pix</span>
+          </div>
+          <div class="flex-1">
+            <p class="font-bold text-sm">Pix</p>
+            <p class="text-xs text-gray-400">Transferência instantânea</p>
+          </div>
+          <span class="icon text-gray-300 group-[.selected]:text-primary">radio_button_unchecked</span>
+        </button>
+
+        <button onclick="selectPayment('Dinheiro')" data-payment="Dinheiro"
+          class="payment-opt flex items-center gap-4 p-4 bg-white rounded-2xl border-2 border-gray-200 shadow-sm text-left transition-all hover:border-primary group">
+          <div class="w-10 h-10 rounded-xl bg-yellow-50 flex items-center justify-center">
+            <span class="icon text-yellow-500">payments</span>
+          </div>
+          <div class="flex-1">
+            <p class="font-bold text-sm">Dinheiro</p>
+            <p class="text-xs text-gray-400">Pague na entrega</p>
+          </div>
+          <span class="icon text-gray-300 group-[.selected]:text-primary">radio_button_unchecked</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Resumo final -->
+    <div class="bg-white p-5 rounded-2xl shadow-sm border border-black/5">
+      <h3 class="font-bold mb-3">Resumo Final</h3>
+      <div class="space-y-2 text-sm text-gray-500">
+        <div class="flex justify-between"><span>Subtotal</span><span id="pay-subtotal" class="font-semibold text-gray-900">R$ 0,00</span></div>
+        <div class="flex justify-between"><span>Entrega</span><span class="font-semibold text-gray-900">R$ 5,00</span></div>
+      </div>
+      <div class="border-t border-gray-100 my-3"></div>
+      <div class="flex justify-between items-center">
+        <span class="font-bold">Total</span>
+        <span id="pay-total" class="font-extrabold text-xl text-primary">R$ 0,00</span>
+      </div>
+    </div>
+  </main>
+  <div class="fixed bottom-0 left-0 right-0 bg-white border-t border-black/5 px-4 pt-4 pb-8 z-50">
+    <button onclick="finalizeOrder()"
+      class="w-full bg-primary hover:bg-primary-dark text-white font-bold py-4 rounded-xl shadow-lg shadow-red-500/20 flex items-center justify-between px-6 transition-all active:scale-95">
+      <span>Confirmar Pedido</span>
+      <span class="icon">check_circle</span>
+    </button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════
+     VIEW: RASTREAMENTO DO PEDIDO
+═══════════════════════════════════════════════ -->
+<div id="view-tracking" class="view hidden fixed inset-0 z-[100] bg-white flex flex-col animate-slide-up">
+  <header class="flex items-center justify-between px-6 py-5 border-b border-gray-100 shrink-0">
+    <h2 class="text-xl font-extrabold tracking-tight">Acompanhar Pedido</h2>
+    <button onclick="goTo('menu')" class="w-10 h-10 bg-gray-100 rounded-full flex items-center justify-center text-gray-500 hover:bg-gray-200 transition-all active:scale-90">
+      <span class="icon">close</span>
+    </button>
+  </header>
+
+  <div class="flex-1 overflow-y-auto px-6 py-6">
+    <!-- Código de Entrega -->
+    <div class="bg-orange-50 rounded-[28px] p-8 border border-orange-100 flex flex-col items-center text-center mb-10 shadow-sm">
+      <span class="text-xs font-extrabold text-gray-500 mb-2 uppercase tracking-[0.2em]">Código de Entrega</span>
+      <span id="tracking-code" class="text-6xl font-black text-primary tracking-wider leading-none">000000</span>
+      <p class="text-xs text-gray-500 mt-4 max-w-[240px] leading-relaxed font-medium">
+        Apresente este código ao entregador para confirmar a entrega e finalizar o pedido.
+      </p>
+    </div>
+
+    <!-- Timeline -->
+    <div class="relative pl-14 space-y-9 pb-8">
+      <div class="absolute left-6 top-4 bottom-4 w-0.5 bg-gray-200"></div>
+      <div id="tracking-steps" class="space-y-9"></div>
+    </div>
+  </div>
+
+  <div class="p-5 bg-red-50/50 border-t border-red-100">
+    <div class="flex items-center justify-center gap-2">
+      <div class="w-2 h-2 bg-primary rounded-full pulse-dot shadow-[0_0_6px_#EA1D2C]"></div>
+      <p class="text-[10px] text-primary font-extrabold uppercase tracking-[0.2em]">Acompanhando em tempo real</p>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════
+     VIEW: PERFIL
+═══════════════════════════════════════════════ -->
+<div id="view-profile" class="view hidden min-h-screen flex flex-col bg-gray-50 animate-slide-in">
+  <header class="sticky top-0 z-50 flex items-center bg-white p-4 pb-3 justify-between border-b border-gray-200/50">
+    <button onclick="goTo('menu')" class="w-10 h-10 flex items-center justify-center rounded-full hover:bg-gray-100 transition-colors">
+      <span class="icon">arrow_back_ios_new</span>
+    </button>
+    <h2 class="font-bold text-lg flex-1 text-center pr-10">Meu Perfil</h2>
+  </header>
+  <div class="flex flex-col">
+    <!-- Avatar e nome -->
+    <section class="flex flex-col items-center pt-8 pb-8 px-4">
+      <div class="relative">
+        <div id="profile-avatar-big" class="w-28 h-28 rounded-full bg-gray-200 border-4 border-white shadow flex items-center justify-center overflow-hidden">
+          <span class="icon text-gray-400" style="font-size:56px">person</span>
+        </div>
+        <label class="absolute bottom-0 right-0 bg-primary text-white rounded-full p-1.5 border-4 border-gray-50 cursor-pointer shadow-sm">
+          <span class="icon" style="font-size:16px">photo_camera</span>
+          <input type="file" class="hidden" accept="image/*" onchange="uploadProfilePhoto(event)"/>
+        </label>
+      </div>
+      <p id="profile-name-display" class="text-2xl font-bold mt-4">Cliente</p>
+      <div class="flex items-center gap-2 mt-2 bg-primary/10 px-4 py-1.5 rounded-full">
+        <span class="icon text-primary" style="font-size:16px">loyalty</span>
+        <p id="profile-points-display" class="text-primary font-bold text-sm">350 Pontos</p>
+      </div>
+    </section>
+    <!-- Menu do perfil -->
+    <div class="px-4 pb-6">
+      <div class="bg-white rounded-xl overflow-hidden shadow-sm border border-gray-100 divide-y divide-gray-100">
+        <button onclick="alert('Função em desenvolvimento')" class="w-full flex items-center gap-4 p-4 hover:bg-gray-50">
+          <div class="w-10 h-10 rounded-lg bg-gray-100 flex items-center justify-center"><span class="icon">person</span></div>
+          <span class="flex-1 text-left font-medium">Meus Dados</span>
+          <span class="icon text-gray-400">chevron_right</span>
+        </button>
+        <button onclick="goTo('orders')" class="w-full flex items-center gap-4 p-4 hover:bg-gray-50">
+          <div class="w-10 h-10 rounded-lg bg-gray-100 flex items-center justify-center"><span class="icon">receipt_long</span></div>
+          <span class="flex-1 text-left font-medium">Meus Pedidos</span>
+          <span class="icon text-gray-400">chevron_right</span>
+        </button>
+        <button onclick="goTo('reviews')" class="w-full flex items-center gap-4 p-4 hover:bg-gray-50">
+          <div class="w-10 h-10 rounded-lg bg-gray-100 flex items-center justify-center"><span class="icon">star</span></div>
+          <span class="flex-1 text-left font-medium">Avaliações</span>
+          <span class="icon text-gray-400">chevron_right</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════
+     VIEW: HISTÓRICO DE PEDIDOS
+═══════════════════════════════════════════════ -->
+<div id="view-orders" class="view hidden min-h-screen flex flex-col bg-gray-50 animate-slide-in">
+  <header class="sticky top-0 z-20 bg-white border-b border-gray-200 shadow-sm">
+    <div class="flex items-center px-4 py-3">
+      <button onclick="goTo('menu')" class="w-10 h-10 flex items-center justify-center rounded-full hover:bg-gray-100">
+        <span class="icon">arrow_back_ios_new</span>
+      </button>
+      <h2 class="font-bold text-lg flex-1 text-center">Meus Pedidos</h2>
+      <div class="w-10"></div>
+    </div>
+  </header>
+  <div id="orders-list" class="flex-1 p-4 flex flex-col gap-4"></div>
+  <div id="orders-empty" class="hidden flex-1 flex flex-col items-center justify-center p-8 text-center text-gray-400">
+    <span class="icon text-6xl block mb-3">receipt_long</span>
+    <p class="font-medium">Nenhum pedido ainda.</p>
+    <button onclick="goTo('menu')" class="mt-4 text-primary font-bold text-sm">Ver Cardápio</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════
+     VIEW: AVALIAÇÕES
+═══════════════════════════════════════════════ -->
+<div id="view-reviews" class="view hidden min-h-screen flex flex-col bg-gray-50 animate-slide-in">
+  <header class="sticky top-0 z-20 bg-white border-b border-gray-200">
+    <div class="flex items-center px-4 py-3">
+      <button onclick="goTo('menu')" class="w-10 h-10 flex items-center justify-center rounded-full hover:bg-gray-100">
+        <span class="icon">arrow_back_ios_new</span>
+      </button>
+      <h2 class="font-bold text-lg flex-1 text-center">Avaliações</h2>
+      <div class="w-10"></div>
+    </div>
+  </header>
+  <!-- Rating geral -->
+  <div class="bg-white px-6 py-8 shadow-sm flex flex-col items-center border-b border-gray-100">
+    <span class="text-7xl font-bold tracking-tight">4.8</span>
+    <div class="flex gap-1 text-yellow-400 my-2 text-3xl">⭐⭐⭐⭐⭐</div>
+    <p class="text-gray-400 text-sm">Baseado em 128 avaliações</p>
+  </div>
+  <!-- Filtros -->
+  <div class="flex gap-2 px-4 py-4 overflow-x-auto no-scrollbar">
+    <button onclick="setReviewFilter('ALL')" data-filter="ALL" class="review-filter-btn px-4 py-2 text-sm font-bold rounded-full whitespace-nowrap bg-primary text-white shadow-md">Todas</button>
+    <button onclick="setReviewFilter('RECENT')" data-filter="RECENT" class="review-filter-btn px-4 py-2 text-sm font-bold rounded-full whitespace-nowrap bg-white border border-gray-200 text-gray-500">Recentes</button>
+    <button onclick="setReviewFilter('COMMENTS')" data-filter="COMMENTS" class="review-filter-btn px-4 py-2 text-sm font-bold rounded-full whitespace-nowrap bg-white border border-gray-200 text-gray-500">Comentários</button>
+  </div>
+  <!-- Lista de reviews -->
+  <div id="reviews-list" class="flex flex-col gap-4 px-4 pb-8"></div>
+</div>
+
+<!-- ═══════════════════════════════════════════════
+     MODAL: DETALHE DO PRODUTO
+═══════════════════════════════════════════════ -->
+<div id="product-modal-overlay" class="hidden fixed inset-0 z-[200] bg-black/60 animate-fade-in" onclick="closeProductModal()"></div>
+<div id="product-modal" class="hidden fixed bottom-0 left-0 right-0 z-[210] bg-white rounded-t-3xl shadow-2xl animate-slide-up max-h-[90vh] overflow-y-auto">
+  <div class="w-12 h-1.5 bg-gray-200 rounded-full mx-auto mt-3 mb-4"></div>
+  <div id="product-modal-img" class="w-full h-52 bg-gray-100 overflow-hidden relative">
+    <div id="product-modal-img-inner" class="w-full h-full bg-center bg-cover bg-no-repeat"></div>
+  </div>
+  <div class="p-5">
+    <h2 id="product-modal-name" class="text-2xl font-bold mb-2"></h2>
+    <p id="product-modal-desc" class="text-gray-500 text-sm mb-4 leading-relaxed"></p>
+    <div class="flex items-center justify-between">
+      <span id="product-modal-price" class="text-2xl font-black text-primary"></span>
+      <div class="flex items-center gap-3 bg-gray-50 rounded-xl px-3 py-2 border border-gray-200">
+        <button onclick="modalQtyChange(-1)" class="w-7 h-7 flex items-center justify-center text-primary hover:bg-primary/10 rounded-md font-bold text-xl leading-none">−</button>
+        <span id="modal-qty" class="font-bold w-5 text-center">1</span>
+        <button onclick="modalQtyChange(1)" class="w-7 h-7 flex items-center justify-center text-primary hover:bg-primary/10 rounded-md font-bold text-xl leading-none">+</button>
+      </div>
+    </div>
+    <button onclick="addModalProductToCart()"
+      class="w-full mt-5 bg-primary hover:bg-primary-dark text-white font-bold py-4 rounded-xl shadow-lg shadow-red-500/20 active:scale-95 transition-all">
+      Adicionar ao Carrinho
+    </button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════
+     SCRIPTS
+═══════════════════════════════════════════════ -->
+<script src="js/app.js"></script>
+<script>
+// ══════════════════════════════════════════
+// ESTADO GLOBAL
+// ══════════════════════════════════════════
+let cart = [];
+let deliveryMethod = 'delivery';
+let selectedPayment = 'Cartão de Crédito';
+let currentOrder = null;
+let modalProduct = null;
+let modalQty = 1;
+let myOrders = JSON.parse(localStorage.getItem('myOrders') || '[]');
+let userProfile = JSON.parse(localStorage.getItem('userProfile') || JSON.stringify({
+  name: 'Maria Silva', phone: '(77) 99999-9999', points: 350, photo: null
+}));
+
+// Dados de reviews fixos (pode migrar pro localStorage depois)
+const REVIEWS = [
+  { id:1, name:'Mariana Silva', img:'https://i.pravatar.cc/150?u=mariana', rating:5, date:'Há 2 horas', comment:'O lanche estava delicioso e chegou super rápido! Recomendo demais.' },
+  { id:2, name:'João Pedro', img:'https://i.pravatar.cc/150?u=joao', rating:5, date:'Há 1 dia', comment:'Atendimento impecável e o ambiente é super acolhedor. Recomendo de olhos fechados!' },
+  { id:3, name:'Ana Clara', img:'https://i.pravatar.cc/150?u=ana', rating:5, date:'Há 3 dias', comment:'Encomendei para o aniversário da minha filha e foi um sucesso absoluto.' },
+  { id:4, name:'Lucas M.', img:'https://i.pravatar.cc/150?u=lucas', rating:5, date:'Há 5 dias', comment:'O café é perfeito e os doces são verdadeiras obras de arte. Voltarei sempre.' },
+  { id:5, name:'Fernanda T.', img:'https://i.pravatar.cc/150?u=fernanda', rating:5, date:'Há 1 semana', comment:'Viciada na Tartelette de Limão. Equilíbrio perfeito de acidez e doçura.' },
+];
+
+// ══════════════════════════════════════════
+// NAVEGAÇÃO DE VIEWS
+// ══════════════════════════════════════════
+function goTo(view) {
+  document.querySelectorAll('.view').forEach(v => v.classList.add('hidden'));
+  document.getElementById(`view-${view}`)?.classList.remove('hidden');
+  window.scrollTo(0,0);
+
+  if (view === 'menu')     renderProducts();
+  if (view === 'cart')     renderCart();
+  if (view === 'delivery') syncDeliveryTotals();
+  if (view === 'payment')  renderPaymentSummary();
+  if (view === 'orders')   renderOrders();
+  if (view === 'reviews')  renderReviews('ALL');
+  if (view === 'profile')  renderProfile();
+}
+
+// ══════════════════════════════════════════
+// DRAWER
+// ══════════════════════════════════════════
+function openDrawer() {
+  document.getElementById('drawer').classList.remove('-translate-x-full');
+  document.getElementById('drawer-overlay').classList.remove('hidden');
+}
+function closeDrawer() {
+  document.getElementById('drawer').classList.add('-translate-x-full');
+  document.getElementById('drawer-overlay').classList.add('hidden');
+}
+
+// ══════════════════════════════════════════
+// MENU E PRODUTOS
+// ══════════════════════════════════════════
+function renderProducts() {
+  const products = typeof getProducts === 'function' ? getProducts() : [];
+  const search = document.getElementById('search-input')?.value?.toLowerCase() || '';
+  const tabEl = document.querySelector('#category-tabs .tab-active');
+  const activeCategory = tabEl ? tabEl.dataset.category : 'Todos';
+
+  // Categorias
+  const categories = ['Todos', ...new Set(products.map(p => p.category))];
+  const tabsEl = document.getElementById('category-tabs');
+  if (tabsEl && tabsEl.children.length !== categories.length) {
+    tabsEl.innerHTML = '';
+    categories.forEach(cat => {
+      const btn = document.createElement('button');
+      btn.dataset.category = cat;
+      btn.textContent = cat;
+      btn.className = `tab-btn px-4 py-2 rounded-full text-sm font-bold whitespace-nowrap transition-all ${cat === activeCategory ? 'bg-primary text-white shadow-md' : 'bg-white border border-gray-200 text-gray-500'}`;
+      btn.onclick = () => {
+        document.querySelectorAll('.tab-btn').forEach(b => {
+          b.className = 'tab-btn px-4 py-2 rounded-full text-sm font-bold whitespace-nowrap transition-all bg-white border border-gray-200 text-gray-500';
+          b.classList.remove('tab-active');
+        });
+        btn.className = 'tab-btn tab-active px-4 py-2 rounded-full text-sm font-bold whitespace-nowrap transition-all bg-primary text-white shadow-md';
+        renderProducts();
+      };
+      if (cat === activeCategory) btn.classList.add('tab-active');
+      tabsEl.appendChild(btn);
+    });
+  }
+
+  const currentCat = document.querySelector('.tab-active')?.dataset?.category || 'Todos';
+
+  // Produtos filtrados
+  let filtered = products.filter(p => {
+    const matchSearch = !search || p.name.toLowerCase().includes(search) || p.description?.toLowerCase().includes(search);
+    const matchCat = currentCat === 'Todos' || p.category === currentCat;
+    return matchSearch && matchCat;
+  });
+
+  // Carrossel de destaques (primeiros 6 da busca "Todos" sem filtro)
+  const featured = products.slice(0, 6);
+  const featuredSection = document.getElementById('featured-section');
+  const featuredCarousel = document.getElementById('featured-carousel');
+  if (!search && currentCat === 'Todos' && featured.length > 0) {
+    featuredSection.classList.remove('hidden');
+    featuredCarousel.innerHTML = featured.map(p => `
+      <div onclick='openProductModal(${JSON.stringify(p).replace(/'/g, "\\'")})'
+           class="flex-shrink-0 snap-start w-44 rounded-2xl overflow-hidden bg-white shadow-md border border-gray-100 cursor-pointer hover:shadow-xl transition-all">
+        <div class="w-full h-36 bg-gray-100 flex items-center justify-center text-5xl"
+             style="${p.imageUrl ? `background:url('${p.imageUrl}') center/cover no-repeat` : ''}">
+          ${p.imageUrl ? '' : getCategoryEmoji(p.category)}
+        </div>
+        <div class="p-3">
+          <p class="font-bold text-sm truncate">${p.name}</p>
+          <p class="text-primary font-black text-sm mt-1">${formatCurrency(p.price)}</p>
+        </div>
+      </div>
+    `).join('');
+  } else {
+    featuredSection.classList.add('hidden');
+  }
+
+  // Grid por categorias
+  const container = document.getElementById('products-container');
+  if (filtered.length === 0) {
+    container.innerHTML = `<div class="text-center py-16 text-gray-400"><span class="icon text-5xl block mb-3">search_off</span><p>Nenhum produto encontrado.</p></div>`;
+    return;
+  }
+
+  const groupedCategories = currentCat === 'Todos'
+    ? [...new Set(filtered.map(p => p.category))]
+    : [currentCat];
+
+  container.innerHTML = groupedCategories.map(cat => {
+    const catProducts = filtered.filter(p => p.category === cat);
+    return `
+      <div class="mb-8">
+        <div class="flex items-center gap-2 mb-4">
+          <span class="text-2xl">${getCategoryEmoji(cat)}</span>
+          <h2 class="text-xl font-bold">${cat}</h2>
+        </div>
+        <div class="flex flex-col gap-3">
+          ${catProducts.map(p => `
+            <div onclick='openProductModal(${JSON.stringify(p).replace(/'/g, "\\'")})'
+                 class="flex gap-4 p-3 bg-white rounded-2xl shadow-sm border border-gray-100 cursor-pointer hover:shadow-md transition-all active:scale-[0.99]">
+              <div class="flex-shrink-0 w-24 h-24 rounded-xl overflow-hidden bg-gray-100 flex items-center justify-center text-4xl"
+                   style="${p.imageUrl ? `background:url('${p.imageUrl}') center/cover no-repeat` : ''}">
+                ${p.imageUrl ? '' : getCategoryEmoji(p.category)}
+              </div>
+              <div class="flex flex-col flex-1 justify-between py-1">
+                <div>
+                  <h3 class="font-bold text-sm">${p.name}</h3>
+                  <p class="text-gray-400 text-xs mt-0.5 line-clamp-2">${p.description || ''}</p>
+                </div>
+                <div class="flex items-center justify-between mt-2">
+                  <span class="text-primary font-black text-base">${formatCurrency(p.price)}</span>
+                  <button onclick="event.stopPropagation(); quickAddToCart(${JSON.stringify(p).replace(/'/g, "\\'")})"
+                    class="w-8 h-8 bg-primary text-white rounded-full flex items-center justify-center shadow-md shadow-red-400/30 text-xl font-bold leading-none hover:bg-primary-dark transition-colors active:scale-90">+</button>
+                </div>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  updateCartFab();
+}
+
+function getCategoryEmoji(cat) {
+  const map = { 'Lanches':'🍔', 'Bebidas':'🥤', 'Sobremesas':'🍰', 'Pizzas':'🍕', 'Salgados':'🥐', 'Pratos':'🍽️' };
+  return map[cat] || '🍴';
+}
+
+// ══════════════════════════════════════════
+// MODAL DO PRODUTO
+// ══════════════════════════════════════════
+function openProductModal(product) {
+  modalProduct = product;
+  modalQty = 1;
+  document.getElementById('product-modal-name').textContent = product.name;
+  document.getElementById('product-modal-desc').textContent = product.description || '';
+  document.getElementById('product-modal-price').textContent = formatCurrency(product.price);
+  document.getElementById('modal-qty').textContent = '1';
+  const imgInner = document.getElementById('product-modal-img-inner');
+  if (product.imageUrl) {
+    imgInner.style.backgroundImage = `url('${product.imageUrl}')`;
+    document.getElementById('product-modal-img').style.display = 'block';
+  } else {
+    document.getElementById('product-modal-img').style.display = 'none';
+  }
+  document.getElementById('product-modal-overlay').classList.remove('hidden');
+  document.getElementById('product-modal').classList.remove('hidden');
+}
+function closeProductModal() {
+  document.getElementById('product-modal-overlay').classList.add('hidden');
+  document.getElementById('product-modal').classList.add('hidden');
+}
+function modalQtyChange(delta) {
+  modalQty = Math.max(1, modalQty + delta);
+  document.getElementById('modal-qty').textContent = modalQty;
+}
+function addModalProductToCart() {
+  if (!modalProduct) return;
+  addToCartItem({ ...modalProduct, quantity: modalQty });
+  closeProductModal();
+  showToast(`✅ ${modalProduct.name} adicionado!`);
+}
+
+// ══════════════════════════════════════════
+// CARRINHO
+// ══════════════════════════════════════════
+function addToCartItem(product) {
+  const existing = cart.find(i => i.id === product.id);
+  if (existing) {
+    existing.quantity += (product.quantity || 1);
+  } else {
+    cart.push({ ...product, quantity: product.quantity || 1 });
+  }
+  updateCartFab();
+}
+function quickAddToCart(product) {
+  addToCartItem(product);
+  showToast(`✅ ${product.name} adicionado!`);
+}
+function updateCartItem(id, delta) {
+  const item = cart.find(i => i.id === id);
+  if (!item) return;
+  item.quantity += delta;
+  if (item.quantity <= 0) cart = cart.filter(i => i.id !== id);
+  renderCart();
+  updateCartFab();
+}
+function removeCartItem(id) {
+  cart = cart.filter(i => i.id !== id);
+  renderCart();
+  updateCartFab();
+}
+
+function getCartSubtotal() { return cart.reduce((s, i) => s + i.price * i.quantity, 0); }
+function getCartTotal() { return getCartSubtotal() + 5; }
+function getCartCount() { return cart.reduce((s, i) => s + i.quantity, 0); }
+
+function updateCartFab() {
+  const fab = document.getElementById('cart-fab');
+  const count = getCartCount();
+  if (count > 0) {
+    fab.classList.remove('hidden');
+    document.getElementById('fab-count').textContent = count;
+    document.getElementById('fab-total').textContent = formatCurrency(getCartTotal());
+  } else {
+    fab.classList.add('hidden');
+  }
+}
+
+function renderCart() {
+  const list = document.getElementById('cart-items-list');
+  const empty = document.getElementById('cart-empty');
+  const notesSection = document.getElementById('cart-notes-section');
+  const summarySection = document.getElementById('cart-summary');
+  const btn = document.getElementById('btn-to-delivery');
+
+  if (cart.length === 0) {
+    list.innerHTML = '';
+    empty.classList.remove('hidden');
+    notesSection.classList.add('hidden');
+    summarySection.classList.add('hidden');
+    btn.disabled = true;
+    btn.classList.add('opacity-50');
+    return;
+  }
+  empty.classList.add('hidden');
+  notesSection.classList.remove('hidden');
+  summarySection.classList.remove('hidden');
+  btn.disabled = false;
+  btn.classList.remove('opacity-50');
+
+  list.innerHTML = cart.map(item => `
+    <div class="flex gap-4 p-3 bg-white rounded-2xl shadow-sm border border-gray-100">
+      <div class="flex-shrink-0 w-20 h-20 rounded-xl bg-gray-100 flex items-center justify-center text-3xl overflow-hidden"
+           style="${item.imageUrl ? `background:url('${item.imageUrl}') center/cover no-repeat` : ''}">
+        ${item.imageUrl ? '' : getCategoryEmoji(item.category)}
+      </div>
+      <div class="flex flex-col flex-1 justify-between py-0.5">
+        <div class="flex justify-between items-start">
+          <h3 class="font-bold text-sm">${item.name}</h3>
+          <button onclick="removeCartItem('${item.id}')" class="text-gray-400 hover:text-primary transition-colors ml-2">
+            <span class="icon" style="font-size:20px">delete</span>
+          </button>
+        </div>
+        <div class="flex items-center justify-between mt-2">
+          <span class="text-primary font-bold text-sm">${formatCurrency(item.price)}</span>
+          <div class="flex items-center gap-3 bg-gray-50 rounded-lg px-2 py-1 border border-gray-200">
+            <button onclick="updateCartItem('${item.id}', -1)" class="w-6 h-6 flex items-center justify-center text-primary hover:bg-primary/10 rounded-md font-bold text-lg">−</button>
+            <span class="text-sm font-bold w-4 text-center">${item.quantity}</span>
+            <button onclick="updateCartItem('${item.id}', 1)" class="w-6 h-6 flex items-center justify-center text-primary hover:bg-primary/10 rounded-md font-bold text-lg">+</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  `).join('');
+
+  const sub = getCartSubtotal();
+  const total = getCartTotal();
+  document.getElementById('summary-subtotal').textContent = formatCurrency(sub);
+  document.getElementById('summary-total').textContent = formatCurrency(total);
+  document.getElementById('cart-total-fab').textContent = formatCurrency(total);
+}
+
+// ══════════════════════════════════════════
+// ENTREGA
+// ══════════════════════════════════════════
+function setDeliveryMethod(method) {
+  deliveryMethod = method;
+  const btnD = document.getElementById('btn-delivery-method');
+  const btnP = document.getElementById('btn-pickup-method');
+  const form = document.getElementById('address-form-section');
+  if (method === 'delivery') {
+    btnD.className = 'flex-1 flex items-center gap-3 p-4 bg-white rounded-2xl border-2 border-primary shadow-sm font-semibold text-primary transition-all';
+    btnP.className = 'flex-1 flex items-center gap-3 p-4 bg-white rounded-2xl border-2 border-gray-200 font-semibold text-gray-500 transition-all';
+    form.classList.remove('hidden');
+  } else {
+    btnP.className = 'flex-1 flex items-center gap-3 p-4 bg-white rounded-2xl border-2 border-primary shadow-sm font-semibold text-primary transition-all';
+    btnD.className = 'flex-1 flex items-center gap-3 p-4 bg-white rounded-2xl border-2 border-gray-200 font-semibold text-gray-500 transition-all';
+    form.classList.add('hidden');
+  }
+}
+function syncDeliveryTotals() { /* nada aqui por ora */ }
+function goToPayment() {
+  if (deliveryMethod === 'delivery') {
+    const name = document.getElementById('d-name').value.trim();
+    const street = document.getElementById('d-street').value.trim();
+    if (!name || !street) { showToast('⚠️ Preencha nome e endereço!'); return; }
+  }
+  renderPaymentSummary();
+  goTo('payment');
+}
+
+// ══════════════════════════════════════════
+// PAGAMENTO
+// ══════════════════════════════════════════
+function selectPayment(method) {
+  selectedPayment = method;
+  document.querySelectorAll('.payment-opt').forEach(btn => {
+    const isSelected = btn.dataset.payment === method;
+    btn.classList.toggle('border-primary', isSelected);
+    btn.classList.toggle('border-gray-200', !isSelected);
+    btn.classList.toggle('shadow-md', isSelected);
+    const icon = btn.querySelector('.icon:last-child');
+    if (icon) icon.textContent = isSelected ? 'radio_button_checked' : 'radio_button_unchecked';
+  });
+}
+function renderPaymentSummary() {
+  const sub = getCartSubtotal();
+  document.getElementById('pay-subtotal').textContent = formatCurrency(sub);
+  document.getElementById('pay-total').textContent = formatCurrency(sub + 5);
+}
+
+// ══════════════════════════════════════════
+// FINALIZAR PEDIDO
+// ══════════════════════════════════════════
+function finalizeOrder() {
+  if (!selectedPayment) { showToast('⚠️ Escolha uma forma de pagamento!'); return; }
+
+  const code = String(Math.floor(100000 + Math.random() * 900000));
+  const name = deliveryMethod === 'delivery' ? document.getElementById('d-name').value : userProfile.name;
+  const street = deliveryMethod === 'delivery' ? document.getElementById('d-street').value : 'Retirada na loja';
+  const district = document.getElementById('d-district')?.value || '';
+  const address = `${street}${district ? ', ' + district : ''}`;
+  const notes = document.getElementById('order-notes')?.value || '';
+
+  currentOrder = {
+    id: 'ORD-' + Date.now(),
+    code,
+    customerName: name,
+    address,
+    notes,
+    paymentMethod: selectedPayment,
+    items: [...cart],
+    subtotal: getCartSubtotal(),
+    deliveryFee: 5,
+    total: getCartTotal(),
+    status: 'PENDING',
+    timestamp: new Date().toISOString()
+  };
+
+  // Salvar no localStorage
+  myOrders = [currentOrder, ...myOrders];
+  localStorage.setItem('myOrders', JSON.stringify(myOrders));
+
+  // Salvar pedido global (para a cozinha)
+  if (typeof saveOrder === 'function') saveOrder(currentOrder);
+
+  // Limpar carrinho
+  cart = [];
+  updateCartFab();
+
+  // Ir para tracking
+  renderTracking(currentOrder);
+  goTo('tracking');
+}
+
+// ══════════════════════════════════════════
+// TRACKING
+// ══════════════════════════════════════════
+const TRACKING_STEPS = [
+  { key:'PENDING',   label:'Aguardando Confirmação', sub:'Aguarde o restaurante aceitar', icon:'hourglass_empty' },
+  { key:'CONFIRMED', label:'Pedido Confirmado',       sub:'O restaurante aceitou seu pedido', icon:'check' },
+  { key:'PREPARING', label:'Em Preparo',              sub:'Sua comida está sendo preparada', icon:'skillet' },
+  { key:'READY',     label:'Saiu para Entrega',       sub:'O entregador está a caminho', icon:'two_wheeler' },
+  { key:'DELIVERED', label:'Entregue',                sub:'Pedido recebido com sucesso', icon:'home' },
+];
+
+function renderTracking(order) {
+  document.getElementById('tracking-code').textContent = order.code || '------';
+  const statusOrder = ['PENDING','CONFIRMED','PREPARING','READY','DELIVERED'];
+  const currentIdx = statusOrder.indexOf(order.status || 'PENDING');
+
+  document.getElementById('tracking-steps').innerHTML = TRACKING_STEPS.map((step, idx) => {
+    const isCompleted = idx < currentIdx;
+    const isActive    = idx === currentIdx;
+    const isPending   = idx > currentIdx;
+    return `
+      <div class="relative flex items-center gap-6 transition-all ${isPending ? 'opacity-60' : ''}">
+        <div class="relative z-10 rounded-full flex items-center justify-center shadow-md transition-all
+          ${isActive ? 'w-12 h-12 bg-yellow-400 text-white' : isCompleted ? 'w-9 h-9 bg-white text-green-500 border-2 border-green-500' : 'w-9 h-9 bg-gray-50 text-gray-400 border border-gray-200'}">
+          <span class="icon" style="font-size:${isActive?'22':'16'}px">${isCompleted ? 'check' : step.icon}</span>
+          ${isActive ? '<div class="absolute inset-0 rounded-full bg-yellow-400/30 animate-ping"></div>' : ''}
+        </div>
+        <div>
+          <h4 class="font-extrabold leading-tight ${isActive ? 'text-lg text-yellow-600' : isCompleted ? 'text-sm text-green-600/70' : 'text-sm text-gray-500'}">${step.label}</h4>
+          ${isActive ? `<p class="text-xs text-gray-400 mt-0.5 font-medium">${step.sub}</p>` : ''}
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+// ══════════════════════════════════════════
+// HISTÓRICO DE PEDIDOS
+// ══════════════════════════════════════════
+function renderOrders() {
+  myOrders = JSON.parse(localStorage.getItem('myOrders') || '[]');
+  const list = document.getElementById('orders-list');
+  const empty = document.getElementById('orders-empty');
+  if (myOrders.length === 0) {
+    list.classList.add('hidden');
+    empty.classList.remove('hidden');
+    return;
+  }
+  list.classList.remove('hidden');
+  empty.classList.add('hidden');
+
+  const statusLabel = { PENDING:'Aguardando', CONFIRMED:'Confirmado', PREPARING:'Em Preparo', READY:'Saiu p/ Entrega', DELIVERED:'Entregue', CANCELLED:'Cancelado' };
+  const statusColor = { PENDING:'bg-yellow-50 text-yellow-600', CONFIRMED:'bg-blue-50 text-blue-600', PREPARING:'bg-orange-50 text-orange-600', READY:'bg-purple-50 text-purple-600', DELIVERED:'bg-green-50 text-green-600', CANCELLED:'bg-red-50 text-red-600' };
+
+  list.innerHTML = myOrders.map(order => `
+    <div class="bg-white rounded-2xl p-4 shadow-sm border border-gray-100">
+      <div class="flex justify-between items-start mb-3">
+        <div>
+          <p class="text-xs text-gray-400 font-mono">#${order.id}</p>
+          <p class="font-bold text-sm mt-0.5">${order.items?.length || 0} iten(s) · ${formatCurrency(order.total)}</p>
+        </div>
+        <span class="px-3 py-1 rounded-full text-xs font-bold ${statusColor[order.status] || 'bg-gray-50 text-gray-500'}">${statusLabel[order.status] || order.status}</span>
+      </div>
+      <p class="text-xs text-gray-400 mb-3">${order.address || ''}</p>
+      <div class="flex gap-2">
+        <button onclick="repeatOrder('${order.id}')" class="flex-1 text-sm font-bold py-2.5 rounded-xl border border-primary text-primary hover:bg-primary/5 transition-colors">
+          Pedir Novamente
+        </button>
+        ${order.status !== 'DELIVERED' && order.status !== 'CANCELLED' ? `
+        <button onclick="trackOrder('${order.id}')" class="flex-1 text-sm font-bold py-2.5 rounded-xl bg-primary text-white hover:bg-primary-dark transition-colors">
+          Rastrear
+        </button>` : ''}
+      </div>
+    </div>
+  `).join('');
+}
+
+function repeatOrder(orderId) {
+  const order = myOrders.find(o => o.id === orderId);
+  if (!order) return;
+  order.items.forEach(item => addToCartItem(item));
+  goTo('cart');
+  showToast('✅ Itens adicionados ao carrinho!');
+}
+function trackOrder(orderId) {
+  const order = myOrders.find(o => o.id === orderId);
+  if (!order) return;
+  renderTracking(order);
+  goTo('tracking');
+}
+
+// ══════════════════════════════════════════
+// AVALIAÇÕES
+// ══════════════════════════════════════════
+function setReviewFilter(filter) {
+  document.querySelectorAll('.review-filter-btn').forEach(btn => {
+    const isActive = btn.dataset.filter === filter;
+    btn.className = `review-filter-btn px-4 py-2 text-sm font-bold rounded-full whitespace-nowrap transition-all ${isActive ? 'bg-primary text-white shadow-md' : 'bg-white border border-gray-200 text-gray-500'}`;
+  });
+  renderReviews(filter);
+}
+function renderReviews(filter) {
+  const filtered = filter === 'ALL' ? REVIEWS : filter === 'RECENT' ? REVIEWS.slice(0,3) : REVIEWS.filter(r => r.comment.length > 30);
+  document.getElementById('reviews-list').innerHTML = filtered.map(r => `
+    <div class="bg-white rounded-xl p-5 shadow-sm border border-gray-100">
+      <div class="flex justify-between items-start mb-3">
+        <div class="flex items-center gap-3">
+          <img src="${r.img}" alt="${r.name}" class="w-10 h-10 rounded-full object-cover"/>
+          <div>
+            <p class="font-bold text-sm">${r.name}</p>
+            <div class="flex gap-0.5 text-yellow-400 text-xs">${'⭐'.repeat(r.rating)}</div>
+          </div>
+        </div>
+        <span class="text-xs text-gray-400">${r.date}</span>
+      </div>
+      <p class="text-sm text-gray-600 leading-relaxed">${r.comment}</p>
+    </div>
+  `).join('');
+}
+
+// ══════════════════════════════════════════
+// PERFIL
+// ══════════════════════════════════════════
+function renderProfile() {
+  document.getElementById('profile-name-display').textContent = userProfile.name || 'Cliente';
+  document.getElementById('profile-points-display').textContent = `${userProfile.points || 0} Pontos`;
+  if (userProfile.photo) {
+    document.getElementById('profile-avatar-big').innerHTML = `<img src="${userProfile.photo}" class="w-full h-full object-cover"/>`;
+    document.getElementById('header-avatar').innerHTML = `<img src="${userProfile.photo}" class="w-full h-full object-cover rounded-full"/>`;
+  }
+}
+function uploadProfilePhoto(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    userProfile.photo = ev.target.result;
+    localStorage.setItem('userProfile', JSON.stringify(userProfile));
+    renderProfile();
+  };
+  reader.readAsDataURL(file);
+}
+
+// ══════════════════════════════════════════
+// UTILITÁRIOS
+// ══════════════════════════════════════════
+function formatCurrency(v) {
+  if (typeof formatCurrency !== 'undefined' && typeof v === 'number') {
+    return 'R$ ' + v.toFixed(2).replace('.', ',');
+  }
+  return 'R$ ' + (v || 0).toFixed(2).replace('.', ',');
+}
+
+let toastTimeout;
+function showToast(msg) {
+  let toast = document.getElementById('toast');
+  if (!toast) {
+    toast = document.createElement('div');
+    toast.id = 'toast';
+    toast.className = 'fixed top-4 left-1/2 -translate-x-1/2 z-[999] bg-gray-900 text-white text-sm font-semibold px-5 py-3 rounded-full shadow-xl transition-all opacity-0';
+    document.body.appendChild(toast);
+  }
+  toast.textContent = msg;
+  toast.style.opacity = '1';
+  clearTimeout(toastTimeout);
+  toastTimeout = setTimeout(() => { toast.style.opacity = '0'; }, 2500);
+}
+
+// ══════════════════════════════════════════
+// INICIALIZAÇÃO
+// ══════════════════════════════════════════
+document.addEventListener('DOMContentLoaded', () => {
+  // Selecionar "Cartão de Crédito" por padrão
+  selectPayment('Cartão de Crédito');
+  // Renderizar menu
+  goTo('menu');
+});
+</script>
+</body>
+</html>

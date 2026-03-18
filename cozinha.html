@@ -1,0 +1,1177 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Painel Profissional - Dreamlícias</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+  <script>tailwind.config={theme:{extend:{fontFamily:{sans:['Rubik','sans-serif']},colors:{primary:'#EA1D2C','primary-dark':'#C4101E'}}}}</script>
+  <style>
+    *{box-sizing:border-box;}
+    body{font-family:'Rubik',sans-serif;margin:0;padding:0;}
+    .icon{font-family:'Material Symbols Outlined';font-weight:normal;font-style:normal;font-size:24px;line-height:1;display:inline-block;white-space:nowrap;direction:ltr;-webkit-font-smoothing:antialiased;}
+    .no-scrollbar::-webkit-scrollbar{display:none;}.no-scrollbar{-ms-overflow-style:none;scrollbar-width:none;}
+    ::-webkit-scrollbar{width:5px;}::-webkit-scrollbar-thumb{background:#EA1D2C;border-radius:3px;}
+    @keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+    @keyframes slideUp{from{transform:translateY(100%);opacity:0}to{transform:translateY(0);opacity:1}}
+    @keyframes pulseRing{0%,100%{opacity:1}50%{opacity:.5}}
+    .anim-fade{animation:fadeIn .25s ease both}
+    .anim-up{animation:slideUp .3s ease}
+    .card-critical{box-shadow:0 0 0 2px #EA1D2C,0 0 16px rgba(234,29,44,.35);animation:pulseRing 1.5s infinite}
+    /* Sidebar */
+    .sidebar-collapsed .sl{display:none}
+    .sidebar-collapsed{width:4.5rem!important}
+    /* Tabs */
+    .tab-pane{display:none;height:100%;overflow:hidden;}
+    .tab-pane.active{display:flex;flex-direction:column;}
+    /* Kanban */
+    .kanban-board{display:flex;flex-direction:row;gap:1rem;height:100%;overflow-x:auto;padding:1rem;}
+    .kanban-col{display:flex;flex-direction:column;min-width:260px;flex:1;max-width:320px;}
+    .kanban-col-body{flex:1;overflow-y:auto;min-height:400px;}
+    /* PDV */
+    #pdv-panel{display:none;position:fixed;inset:0;z-index:200;background:#f8f8f8;flex-direction:row;}
+    #pdv-panel.open{display:flex;}
+  </style>
+</head>
+<body class="bg-gray-50 text-gray-900 overflow-hidden" style="height:100vh;">
+
+<!-- ══════════════ LOGIN ══════════════ -->
+<div id="login-screen" style="height:100vh;" class="flex items-center justify-center bg-gradient-to-br from-gray-900 to-gray-800 p-4">
+  <div class="w-full max-w-sm bg-white rounded-3xl shadow-2xl p-8 anim-fade">
+    <div class="flex flex-col items-center mb-7">
+      <div class="w-14 h-14 bg-primary rounded-2xl flex items-center justify-center shadow-lg mb-3">
+        <span class="icon text-white" style="font-size:28px">restaurant</span>
+      </div>
+      <h1 class="text-2xl font-black">Dreamlícias</h1>
+      <p class="text-sm text-gray-400 mt-1">Painel Profissional</p>
+    </div>
+    <div class="flex flex-col gap-3">
+      <input id="login-pwd" type="password" placeholder="••••••••"
+        class="w-full border border-gray-200 rounded-xl p-3.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+        onkeydown="if(event.key==='Enter')doLogin()"/>
+      <button onclick="doLogin()" class="w-full bg-primary text-white font-bold py-3.5 rounded-xl shadow-lg shadow-red-500/20 hover:bg-primary-dark transition-all active:scale-95">Entrar</button>
+      <p class="text-center text-xs text-gray-400">Senha: <b class="text-gray-600">cozinha123</b></p>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ PAINEL PRINCIPAL ══════════════ -->
+<div id="main" style="display:none;height:100vh;overflow:hidden;">
+<div style="display:flex;height:100vh;overflow:hidden;">
+
+  <!-- SIDEBAR -->
+  <aside id="sidebar" style="width:15rem;transition:width .25s;" class="bg-white shadow-xl flex flex-col shrink-0 z-50 relative">
+    <button onclick="toggleSb()" style="position:absolute;right:-1rem;top:5rem;width:1rem;height:2.5rem;" class="bg-primary hover:bg-primary-dark rounded-r-xl flex items-center justify-center text-white shadow-md z-50">
+      <span id="sb-icon" class="icon" style="font-size:13px">chevron_left</span>
+    </button>
+    <!-- Logo -->
+    <div style="padding:1.25rem;display:flex;align-items:center;gap:.75rem;border-bottom:1px solid #f3f4f6;height:4.5rem;">
+      <div class="bg-primary p-2 rounded-xl shrink-0 shadow-md"><span class="icon text-white" style="font-size:20px">storefront</span></div>
+      <div class="sl flex flex-col overflow-hidden whitespace-nowrap">
+        <span class="font-black text-sm tracking-tight text-gray-900 leading-none">Dreamlícias</span>
+        <span style="font-size:9px;" class="uppercase tracking-widest text-primary font-bold mt-1">PRO PANEL</span>
+      </div>
+    </div>
+    <!-- Nav -->
+    <nav style="flex:1;padding:.75rem;display:flex;flex-direction:column;gap:.25rem;overflow-y:auto;" class="no-scrollbar">
+      <button onclick="setTab('kitchen')" id="nav-kitchen" class="nav-btn active flex items-center gap-3 px-3 py-3 rounded-2xl transition-all bg-primary text-white shadow-lg shadow-red-500/20 w-full">
+        <span class="icon shrink-0" style="font-size:19px">soup_kitchen</span><span class="sl font-black text-sm">Cozinha</span>
+      </button>
+      <button onclick="setTab('delivery')" id="nav-delivery" class="nav-btn flex items-center gap-3 px-3 py-3 rounded-2xl transition-all text-gray-500 hover:bg-red-50 hover:text-primary w-full">
+        <span class="icon shrink-0" style="font-size:19px">two_wheeler</span><span class="sl font-black text-sm">Delivery</span>
+      </button>
+      <button onclick="setTab('cash')" id="nav-cash" class="nav-btn flex items-center gap-3 px-3 py-3 rounded-2xl transition-all text-gray-500 hover:bg-red-50 hover:text-primary w-full">
+        <span class="icon shrink-0" style="font-size:19px">account_balance_wallet</span><span class="sl font-black text-sm">Caixa</span>
+      </button>
+      <button onclick="setTab('customers')" id="nav-customers" class="nav-btn flex items-center gap-3 px-3 py-3 rounded-2xl transition-all text-gray-500 hover:bg-red-50 hover:text-primary w-full">
+        <span class="icon shrink-0" style="font-size:19px">group</span><span class="sl font-black text-sm">Clientes</span>
+      </button>
+      <button onclick="setTab('history')" id="nav-history" class="nav-btn flex items-center gap-3 px-3 py-3 rounded-2xl transition-all text-gray-500 hover:bg-red-50 hover:text-primary w-full">
+        <span class="icon shrink-0" style="font-size:19px">history</span><span class="sl font-black text-sm">Histórico</span>
+      </button>
+    </nav>
+    <!-- Métricas -->
+    <div style="padding:.75rem;display:flex;flex-direction:column;gap:.5rem;">
+      <div class="bg-yellow-50 rounded-xl p-2.5 flex items-center gap-2 border border-yellow-100">
+        <span class="icon text-yellow-500 shrink-0" style="font-size:16px">hourglass_empty</span>
+        <div class="sl"><p style="font-size:10px;" class="text-yellow-600 font-bold uppercase">Aguardando</p><p id="m-pending" class="text-lg font-black text-yellow-700 leading-none">0</p></div>
+      </div>
+      <div class="bg-blue-50 rounded-xl p-2.5 flex items-center gap-2 border border-blue-100">
+        <span class="icon text-blue-500 shrink-0" style="font-size:16px">skillet</span>
+        <div class="sl"><p style="font-size:10px;" class="text-blue-600 font-bold uppercase">Preparo</p><p id="m-prep" class="text-lg font-black text-blue-700 leading-none">0</p></div>
+      </div>
+      <div class="bg-green-50 rounded-xl p-2.5 flex items-center gap-2 border border-green-100">
+        <span class="icon text-green-500 shrink-0" style="font-size:16px">check_circle</span>
+        <div class="sl"><p style="font-size:10px;" class="text-green-600 font-bold uppercase">Entregues</p><p id="m-done" class="text-lg font-black text-green-700 leading-none">0</p></div>
+      </div>
+    </div>
+    <!-- Sair -->
+    <div style="padding:.75rem;border-top:1px solid #f3f4f6;">
+      <button onclick="doLogout()" class="w-full flex items-center gap-3 px-3 py-3 bg-red-50 text-red-600 rounded-2xl hover:bg-red-100 transition-all">
+        <span class="icon shrink-0" style="font-size:19px">logout</span><span class="sl font-black text-sm">Sair</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <div style="flex:1;display:flex;flex-direction:column;overflow:hidden;min-width:0;">
+    <!-- Topbar -->
+    <div class="bg-white border-b border-gray-100 shadow-sm shrink-0" style="padding:.75rem 1.25rem;display:flex;align-items:center;justify-content:space-between;">
+      <div style="display:flex;align-items:center;gap:.75rem;">
+        <span id="tb-icon" class="icon text-primary" style="font-size:24px">soup_kitchen</span>
+        <div>
+          <h1 id="tb-title" class="font-black text-gray-900" style="font-size:1.2rem;line-height:1;">Cozinha</h1>
+          <p id="tb-update" style="font-size:11px;" class="text-gray-400">Atualizado agora</p>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:.5rem;">
+        <div id="search-wrap" class="relative">
+          <span class="icon absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" style="font-size:17px">search</span>
+          <input id="search-input" type="text" placeholder="Buscar pedido..."
+            class="pl-9 pr-3 py-2 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-1 focus:ring-primary"
+            style="width:160px;" oninput="renderKanban()"/>
+        </div>
+        <button onclick="toggleSound()" id="sound-btn" class="w-9 h-9 flex items-center justify-center rounded-xl bg-gray-50 border border-gray-200 text-gray-400 hover:text-primary transition-colors">
+          <span id="sound-icon" class="icon" style="font-size:18px">volume_up</span>
+        </button>
+        <button onclick="loadOrders()" class="w-9 h-9 flex items-center justify-center rounded-xl bg-gray-50 border border-gray-200 text-gray-400 hover:text-primary transition-colors">
+          <span class="icon" style="font-size:18px">refresh</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- ABAS -->
+    <div style="flex:1;overflow:hidden;display:flex;flex-direction:column;">
+
+      <!-- COZINHA -->
+      <div id="tab-kitchen" class="tab-pane active">
+        <div id="kanban-kitchen" class="kanban-board no-scrollbar"></div>
+      </div>
+
+      <!-- DELIVERY -->
+      <div id="tab-delivery" class="tab-pane">
+        <div id="kanban-delivery" class="kanban-board no-scrollbar"></div>
+      </div>
+
+      <!-- CAIXA -->
+      <div id="tab-cash" class="tab-pane overflow-y-auto" style="padding:1.25rem;gap:1rem;">
+        <!-- FECHADO -->
+        <div id="cash-closed" style="display:flex;justify-content:center;align-items:center;flex:1;padding:2rem;">
+          <div class="w-full max-w-md bg-white rounded-3xl shadow-xl p-8 border-2 border-primary anim-fade" style="display:flex;flex-direction:column;gap:1.25rem;">
+            <div style="display:flex;align-items:center;gap:1rem;">
+              <div class="w-12 h-12 bg-primary/10 rounded-2xl flex items-center justify-center"><span class="icon text-primary" style="font-size:26px">account_balance_wallet</span></div>
+              <div><h2 class="text-xl font-black">Abertura de Caixa</h2><p class="text-sm text-gray-400">Configure o turno atual</p></div>
+            </div>
+            <select id="cash-op" class="w-full border border-gray-200 rounded-xl p-3.5 text-sm focus:outline-none focus:ring-1 focus:ring-primary bg-gray-50">
+              <option value="">Selecionar operador...</option>
+              <option>Gerente</option><option>Caixa 1</option><option>Caixa 2</option><option>Supervisor</option>
+            </select>
+            <input id="cash-init" type="number" placeholder="Fundo de troco: R$ 0,00" step="0.01"
+              class="w-full border border-gray-200 rounded-xl p-3.5 text-xl font-black focus:outline-none focus:ring-2 focus:ring-primary"/>
+            <button onclick="openCashier()" class="w-full bg-primary text-white font-black py-4 rounded-xl shadow-lg shadow-red-500/20 hover:bg-primary-dark active:scale-95 transition-all flex items-center justify-center gap-2">
+              <span class="icon" style="font-size:20px">play_arrow</span> ABRIR CAIXA
+            </button>
+          </div>
+        </div>
+        <!-- ABERTO -->
+        <div id="cash-open" style="display:none;flex-direction:column;gap:1rem;">
+          <!-- Header ações -->
+          <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.75rem;">
+            <div><h2 class="text-xl font-black">Caixa</h2><p id="cash-op-label" class="text-sm text-gray-400"></p></div>
+            <div style="display:flex;gap:.5rem;flex-wrap:wrap;">
+              <button onclick="openPDV()" class="flex items-center gap-2 px-4 py-2.5 bg-primary text-white rounded-xl font-black text-xs uppercase shadow-lg shadow-red-500/20 hover:bg-primary-dark transition-all">
+                <span class="icon" style="font-size:16px">point_of_sale</span> PDV
+              </button>
+              <button onclick="openDeposit()" class="flex items-center gap-2 px-4 py-2.5 border-2 border-primary text-primary rounded-xl font-black text-xs uppercase hover:bg-primary/5 transition-all">
+                <span class="icon" style="font-size:16px">arrow_upward</span> Suprimento
+              </button>
+              <button onclick="openWithdraw()" class="flex items-center gap-2 px-4 py-2.5 border-2 border-primary text-primary rounded-xl font-black text-xs uppercase hover:bg-primary/5 transition-all">
+                <span class="icon" style="font-size:16px">arrow_downward</span> Sangria
+              </button>
+              <button onclick="openCloseCashier()" class="flex items-center gap-2 px-4 py-2.5 bg-gray-900 text-white rounded-xl font-black text-xs uppercase hover:bg-black transition-all">
+                <span class="icon" style="font-size:16px">power_settings_new</span> Fechar
+              </button>
+            </div>
+          </div>
+          <!-- Status + Grid -->
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+            <div class="bg-white rounded-2xl p-5 shadow-sm border border-gray-100 border-l-4 border-l-primary" style="display:flex;align-items:center;justify-content:space-between;">
+              <div style="display:flex;align-items:center;gap:1rem;">
+                <div class="w-12 h-12 bg-red-50 rounded-2xl flex items-center justify-center"><span class="icon text-primary" style="font-size:24px">account_balance_wallet</span></div>
+                <div><p style="font-size:10px;" class="font-black text-gray-400 uppercase tracking-widest">Saldo em Caixa</p><p id="cash-balance" class="text-3xl font-black text-gray-900">R$ 0,00</p></div>
+              </div>
+              <div style="display:flex;flex-direction:column;align-items:flex-end;gap:.5rem;">
+                <div style="display:flex;align-items:center;gap:.5rem;padding:.375rem .75rem;" class="bg-green-50 border border-green-200 text-green-600 rounded-xl">
+                  <div class="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
+                  <span style="font-size:10px;" class="font-black uppercase tracking-wider">Operacional</span>
+                </div>
+                <p id="cash-opened-at" style="font-size:10px;" class="text-gray-400"></p>
+              </div>
+            </div>
+            <div class="bg-white rounded-2xl p-4 shadow-sm border border-gray-100" style="display:grid;grid-template-columns:1fr 1fr;gap:.75rem;">
+              <div class="p-3 bg-gray-50 rounded-xl border border-gray-100">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.5rem;">
+                  <div class="w-7 h-7 bg-white rounded-lg flex items-center justify-center shadow-sm"><span class="icon text-primary" style="font-size:14px">qr_code</span></div>
+                  <span style="font-size:9px;" class="font-black text-gray-400 uppercase">PIX</span>
+                </div>
+                <p id="c-pix" class="text-lg font-black text-gray-900">R$ 0,00</p>
+              </div>
+              <div class="p-3 bg-gray-50 rounded-xl border border-gray-100">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.5rem;">
+                  <div class="w-7 h-7 bg-white rounded-lg flex items-center justify-center shadow-sm"><span class="icon text-primary" style="font-size:14px">payments</span></div>
+                  <span style="font-size:9px;" class="font-black text-gray-400 uppercase">Dinheiro</span>
+                </div>
+                <p id="c-cash" class="text-lg font-black text-gray-900">R$ 0,00</p>
+              </div>
+              <div class="p-3 bg-gray-50 rounded-xl border border-gray-100">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.5rem;">
+                  <div class="w-7 h-7 bg-white rounded-lg flex items-center justify-center shadow-sm"><span class="icon text-primary" style="font-size:14px">credit_card</span></div>
+                  <span style="font-size:9px;" class="font-black text-gray-400 uppercase">Crédito</span>
+                </div>
+                <p id="c-credit" class="text-lg font-black text-gray-900">R$ 0,00</p>
+              </div>
+              <div class="p-3 bg-gray-50 rounded-xl border border-gray-100">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.5rem;">
+                  <div class="w-7 h-7 bg-white rounded-lg flex items-center justify-center shadow-sm"><span class="icon text-primary" style="font-size:14px">credit_card</span></div>
+                  <span style="font-size:9px;" class="font-black text-gray-400 uppercase">Débito</span>
+                </div>
+                <p id="c-debit" class="text-lg font-black text-gray-900">R$ 0,00</p>
+              </div>
+            </div>
+          </div>
+          <!-- Histórico transações -->
+          <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+            <div style="padding:1rem 1.25rem;border-bottom:1px solid #f9fafb;display:flex;align-items:center;justify-content:space-between;">
+              <div><h3 style="font-size:11px;" class="font-black text-gray-900 uppercase tracking-widest">Histórico do Caixa</h3><p style="font-size:10px;" class="text-gray-400 font-bold uppercase">Entradas e saídas do turno</p></div>
+              <span style="font-size:10px;" class="font-black text-primary bg-primary/5 px-3 py-1.5 rounded-full uppercase tracking-widest border border-primary/10">Auditoria Ativa</span>
+            </div>
+            <div style="overflow-x:auto;">
+              <table style="width:100%;min-width:500px;text-align:left;border-collapse:collapse;">
+                <thead style="background:#f9fafb;">
+                  <tr>
+                    <th style="padding:.75rem 1.25rem;font-size:10px;" class="font-black text-gray-400 uppercase tracking-widest">Horário</th>
+                    <th style="padding:.75rem 1.25rem;font-size:10px;" class="font-black text-gray-400 uppercase tracking-widest">Operação</th>
+                    <th style="padding:.75rem 1.25rem;font-size:10px;" class="font-black text-gray-400 uppercase tracking-widest">Método</th>
+                    <th style="padding:.75rem 1.25rem;font-size:10px;text-align:right;" class="font-black text-gray-400 uppercase tracking-widest">Valor</th>
+                  </tr>
+                </thead>
+                <tbody id="cash-history" style="border-top:1px solid #f3f4f6;"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CLIENTES -->
+      <div id="tab-customers" class="tab-pane overflow-y-auto" style="padding:1.25rem;gap:1rem;">
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.75rem;">
+          <div><h2 class="text-xl font-black">Clientes</h2><p class="text-sm text-gray-400">Cadastro e fidelidade</p></div>
+          <button onclick="openAddCustomer()" class="flex items-center gap-2 px-4 py-2.5 bg-primary text-white rounded-xl font-bold text-sm shadow-lg shadow-red-500/20 hover:bg-primary-dark transition-all active:scale-95">
+            <span class="icon" style="font-size:18px">person_add</span> Novo Cliente
+          </button>
+        </div>
+        <div class="relative">
+          <span class="icon absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" style="font-size:17px">search</span>
+          <input id="cust-search" type="text" placeholder="Buscar por nome ou telefone..."
+            class="w-full pl-10 pr-4 py-3 bg-white border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-1 focus:ring-primary shadow-sm"
+            oninput="renderCustomers()"/>
+        </div>
+        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+          <table style="width:100%;min-width:480px;text-align:left;border-collapse:collapse;">
+            <thead style="background:#f9fafb;"><tr>
+              <th style="padding:.75rem 1.25rem;font-size:10px;" class="font-black text-gray-400 uppercase tracking-widest">Cliente</th>
+              <th style="padding:.75rem 1.25rem;font-size:10px;" class="font-black text-gray-400 uppercase tracking-widest">Telefone</th>
+              <th style="padding:.75rem 1.25rem;font-size:10px;" class="font-black text-gray-400 uppercase tracking-widest">Pontos</th>
+              <th style="padding:.75rem 1.25rem;font-size:10px;" class="font-black text-gray-400 uppercase tracking-widest">Pedidos</th>
+              <th style="padding:.75rem 1.25rem;font-size:10px;" class="font-black text-gray-400 uppercase tracking-widest">Ação</th>
+            </tr></thead>
+            <tbody id="cust-body"></tbody>
+          </table>
+          <div id="cust-empty" style="display:none;padding:3rem;text-align:center;color:#9ca3af;">
+            <span class="icon" style="font-size:40px;display:block;margin-bottom:.5rem;">group</span>
+            <p class="font-medium text-sm">Nenhum cliente cadastrado.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- HISTÓRICO -->
+      <div id="tab-history" class="tab-pane overflow-y-auto" style="padding:1.25rem;gap:1rem;">
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.75rem;">
+          <div><h2 class="text-xl font-black">Histórico de Vendas</h2><p class="text-sm text-gray-400">Todos os pedidos</p></div>
+          <div style="display:flex;gap:.75rem;flex-wrap:wrap;">
+            <div class="bg-white rounded-xl px-4 py-2.5 border border-gray-100 shadow-sm"><p style="font-size:10px;" class="text-gray-400 font-bold uppercase">Pedidos Hoje</p><p id="h-count" class="text-xl font-black">0</p></div>
+            <div class="bg-white rounded-xl px-4 py-2.5 border border-gray-100 shadow-sm"><p style="font-size:10px;" class="text-gray-400 font-bold uppercase">Faturamento</p><p id="h-rev" class="text-xl font-black text-primary">R$ 0,00</p></div>
+          </div>
+        </div>
+        <div style="display:flex;gap:.5rem;flex-wrap:wrap;" id="hist-filters">
+          <button onclick="setHF('ALL')" data-hf="ALL" class="hf px-4 py-2 rounded-full text-sm font-bold bg-primary text-white shadow-sm">Todos</button>
+          <button onclick="setHF('DELIVERED')" data-hf="DELIVERED" class="hf px-4 py-2 rounded-full text-sm font-bold bg-white border border-gray-200 text-gray-500">Entregues</button>
+          <button onclick="setHF('PREPARING')" data-hf="PREPARING" class="hf px-4 py-2 rounded-full text-sm font-bold bg-white border border-gray-200 text-gray-500">Em Preparo</button>
+          <button onclick="setHF('CANCELLED')" data-hf="CANCELLED" class="hf px-4 py-2 rounded-full text-sm font-bold bg-white border border-gray-200 text-gray-500">Cancelados</button>
+        </div>
+        <div id="hist-list" style="display:flex;flex-direction:column;gap:.75rem;"></div>
+        <div id="hist-empty" style="display:none;padding:3rem;text-align:center;color:#9ca3af;">
+          <span class="icon" style="font-size:40px;display:block;margin-bottom:.5rem;">receipt_long</span><p class="font-medium text-sm">Nenhum pedido.</p>
+        </div>
+      </div>
+
+    </div><!-- /abas -->
+  </div><!-- /main content -->
+</div>
+</div><!-- /main -->
+
+<!-- ══════════════ PDV ══════════════ -->
+<div id="pdv-panel">
+  <!-- Coluna Esquerda: Produtos -->
+  <div style="flex:1;display:flex;flex-direction:column;border-right:1px solid #e5e7eb;min-width:0;overflow:hidden;">
+    <!-- Header PDV -->
+    <div class="bg-white border-b border-gray-100" style="padding:.75rem 1.25rem;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;">
+      <div style="display:flex;align-items:center;gap:.75rem;">
+        <button onclick="closePDV()" class="p-2 bg-gray-50 rounded-xl hover:bg-primary hover:text-white transition-all">
+          <span class="icon" style="font-size:20px">chevron_left</span>
+        </button>
+        <!-- Modo -->
+        <div style="display:flex;background:#f3f4f6;padding:.375rem;border-radius:1rem;gap:.25rem;">
+          <button onclick="setPosMode('QUICK')" id="pos-quick" class="pos-mode-btn flex items-center gap-1.5 px-4 py-2 rounded-xl font-black text-xs transition-all bg-white text-primary shadow-sm">
+            <span class="icon" style="font-size:14px">bolt</span> VENDA RÁPIDA
+          </button>
+          <button onclick="setPosMode('DELIVERY')" id="pos-delivery" class="pos-mode-btn flex items-center gap-1.5 px-4 py-2 rounded-xl font-black text-xs transition-all text-gray-400">
+            <span class="icon" style="font-size:14px">two_wheeler</span> DELIVERY
+          </button>
+        </div>
+      </div>
+      <div class="relative">
+        <span class="icon absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" style="font-size:17px">search</span>
+        <input id="pdv-search" type="text" placeholder="Pesquisar produto..."
+          class="pl-9 pr-4 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-1 focus:ring-primary"
+          style="width:200px;" oninput="renderPosGrid()"/>
+      </div>
+    </div>
+    <!-- Categorias -->
+    <div id="pdv-cats" style="display:flex;gap:.5rem;padding:.75rem 1.25rem;overflow-x:auto;flex-shrink:0;border-bottom:1px solid #f3f4f6;" class="no-scrollbar"></div>
+    <!-- Grid de produtos -->
+    <div id="pdv-grid" style="flex:1;overflow-y:auto;padding:1rem;" class="no-scrollbar"></div>
+  </div>
+
+  <!-- Coluna Direita: Carrinho -->
+  <div style="width:380px;background:white;display:flex;flex-direction:column;flex-shrink:0;border-left:1px solid #f3f4f6;">
+    <!-- Cliente (modo delivery) -->
+    <div id="pdv-delivery-fields" style="display:none;padding:1rem;border-bottom:1px solid #f3f4f6;background:#fafafa;">
+      <p style="font-size:10px;" class="font-black text-gray-400 uppercase tracking-widest mb-2">Dados de Entrega</p>
+      <div style="display:flex;flex-direction:column;gap:.5rem;">
+        <input id="pdv-cname" type="text" placeholder="Nome do cliente"
+          class="w-full border border-gray-200 rounded-xl p-2.5 text-sm focus:outline-none focus:ring-1 focus:ring-primary"/>
+        <input id="pdv-caddr" type="text" placeholder="Endereço de entrega"
+          class="w-full border border-gray-200 rounded-xl p-2.5 text-sm focus:outline-none focus:ring-1 focus:ring-primary"/>
+      </div>
+    </div>
+    <!-- Cabeçalho carrinho -->
+    <div style="padding:.875rem 1rem;border-bottom:1px solid #f3f4f6;display:flex;align-items:center;justify-content:space-between;">
+      <h3 class="font-black text-gray-900">Carrinho</h3>
+      <button onclick="clearPosCart()" class="text-xs text-red-500 font-bold hover:text-red-700 px-2 py-1 rounded-lg hover:bg-red-50 transition-colors">Limpar</button>
+    </div>
+    <!-- Itens -->
+    <div id="pdv-cart-items" style="flex:1;overflow-y:auto;padding:.75rem;" class="no-scrollbar flex flex-col gap-2"></div>
+    <div id="pdv-cart-empty" style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#d1d5db;">
+      <span class="icon" style="font-size:48px;">shopping_cart</span>
+      <p class="text-sm font-medium mt-2">Carrinho vazio</p>
+    </div>
+    <!-- Resumo + Pagar -->
+    <div style="padding:1rem;border-top:1px solid #f3f4f6;background:#fafafa;">
+      <div style="display:flex;justify-content:space-between;margin-bottom:.5rem;" class="text-sm text-gray-500">
+        <span>Subtotal</span><span id="pdv-subtotal" class="font-semibold text-gray-900">R$ 0,00</span>
+      </div>
+      <div id="pdv-fee-row" style="display:none;justify-content:space-between;margin-bottom:.5rem;" class="text-sm text-gray-500">
+        <span>Entrega</span><span class="font-semibold text-gray-900">R$ 5,00</span>
+      </div>
+      <div style="border-top:1px solid #e5e7eb;margin:.75rem 0;"></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;">
+        <span class="font-black text-lg">Total</span>
+        <span id="pdv-total" class="font-black text-xl text-primary">R$ 0,00</span>
+      </div>
+      <button onclick="openPosPayment()"
+        class="w-full bg-primary hover:bg-primary-dark text-white font-black py-3.5 rounded-xl shadow-lg shadow-red-500/20 active:scale-95 transition-all flex items-center justify-center gap-2">
+        <span class="icon" style="font-size:18px">point_of_sale</span> Cobrar
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ MODAIS ══════════════ -->
+
+<!-- Modal: Detalhes Pedido -->
+<div id="detail-overlay" style="display:none;position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.55);" onclick="closeDetail()"></div>
+<div id="detail-modal" style="display:none;position:fixed;bottom:0;left:0;right:0;z-index:110;background:white;border-radius:1.5rem 1.5rem 0 0;max-height:85vh;overflow-y:auto;" class="anim-up md:top-1/2 md:left-1/2 md:-translate-x-1/2 md:-translate-y-1/2 md:bottom-auto md:rounded-3xl md:w-full md:max-w-lg">
+  <div style="width:3rem;height:.375rem;background:#e5e7eb;border-radius:9999px;margin:.75rem auto .5rem;"></div>
+  <div style="display:flex;align-items:center;justify-content:space-between;padding:1rem 1.25rem;border-bottom:1px solid #f3f4f6;">
+    <h2 class="text-lg font-black">Detalhes do Pedido</h2>
+    <button onclick="closeDetail()" class="w-9 h-9 bg-gray-100 rounded-full flex items-center justify-center"><span class="icon" style="font-size:19px">close</span></button>
+  </div>
+  <div id="detail-body" style="padding:1.25rem;display:flex;flex-direction:column;gap:1rem;"></div>
+</div>
+
+<!-- Modal: Confirmar -->
+<div id="confirm-overlay" style="display:none;position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;padding:1rem;">
+  <div class="bg-white rounded-3xl p-6 w-full max-w-sm text-center shadow-2xl anim-fade">
+    <div class="w-14 h-14 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4"><span class="icon text-red-500" style="font-size:26px">warning</span></div>
+    <h3 id="confirm-title" class="text-xl font-black mb-5">Confirmar?</h3>
+    <div style="display:flex;gap:.75rem;">
+      <button onclick="closeConfirm()" class="flex-1 py-3 bg-gray-100 text-gray-700 rounded-xl font-bold">Voltar</button>
+      <button onclick="execConfirm()" class="flex-1 py-3 bg-red-500 text-white rounded-xl font-bold">Confirmar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Sangria/Suprimento -->
+<div id="tx-overlay" style="display:none;position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.55);align-items:center;justify-content:center;padding:1rem;">
+  <div class="bg-white rounded-3xl p-6 w-full max-w-sm shadow-2xl anim-fade">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.25rem;">
+      <h3 id="tx-title" class="text-xl font-black">Sangria</h3>
+      <button onclick="closeTx()" class="w-9 h-9 bg-gray-100 rounded-full flex items-center justify-center"><span class="icon" style="font-size:19px">close</span></button>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:.875rem;">
+      <input id="tx-amount" type="number" placeholder="Valor R$" step="0.01" class="w-full border border-gray-200 rounded-xl p-3.5 text-2xl font-black focus:outline-none focus:ring-2 focus:ring-primary"/>
+      <input id="tx-reason" type="text" placeholder="Motivo" class="w-full border border-gray-200 rounded-xl p-3.5 text-sm focus:outline-none focus:ring-1 focus:ring-primary"/>
+      <select id="tx-method" class="w-full border border-gray-200 rounded-xl p-3.5 text-sm focus:outline-none focus:ring-1 focus:ring-primary bg-gray-50">
+        <option value="Dinheiro">Dinheiro</option><option value="PIX">PIX</option>
+        <option value="Cartão de Crédito">Cartão de Crédito</option><option value="Cartão de Débito">Cartão de Débito</option>
+      </select>
+      <button onclick="confirmTx()" class="w-full bg-primary text-white font-black py-4 rounded-xl shadow-lg shadow-red-500/20 hover:bg-primary-dark active:scale-95 transition-all">Confirmar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Fechar Caixa -->
+<div id="close-cx-overlay" style="display:none;position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.55);align-items:center;justify-content:center;padding:1rem;">
+  <div class="bg-white rounded-3xl p-6 w-full max-w-md shadow-2xl anim-fade">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.25rem;">
+      <h3 class="text-xl font-black">Encerrar Turno</h3>
+      <button onclick="closeCloseCx()" class="w-9 h-9 bg-gray-100 rounded-full flex items-center justify-center"><span class="icon" style="font-size:19px">close</span></button>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:1rem;">
+      <div class="bg-orange-50 rounded-2xl p-4 border border-orange-100">
+        <label style="font-size:10px;" class="font-black text-orange-600 uppercase tracking-widest block mb-2">Sangria Final (Opcional)</label>
+        <input id="cx-withdrawal" type="number" placeholder="0,00" step="0.01" class="w-full bg-white rounded-xl p-3 font-bold border-none focus:outline-none focus:ring-2 focus:ring-orange-400" oninput="updateCxCalc()"/>
+      </div>
+      <div class="bg-gray-50 rounded-2xl p-4 border border-gray-200">
+        <label style="font-size:10px;" class="font-black text-gray-400 uppercase tracking-widest block mb-2">Saldo Esperado (Sistema)</label>
+        <p id="cx-expected" class="text-2xl font-black text-gray-500">R$ 0,00</p>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:.25rem;">
+        <label style="font-size:10px;" class="font-black text-gray-900 uppercase tracking-widest">Valor Real em Caixa</label>
+        <input id="cx-real" type="number" placeholder="0,00" step="0.01" class="w-full border-2 border-primary/30 rounded-2xl p-4 text-xl font-black focus:outline-none focus:ring-2 focus:ring-primary" oninput="updateCxCalc()"/>
+      </div>
+      <div id="cx-diff" style="display:none;" class="rounded-2xl p-4 border-2 flex items-center gap-3"></div>
+      <button onclick="confirmCloseCx()" class="w-full bg-gray-900 text-white font-black py-4 rounded-xl hover:bg-black active:scale-95 transition-all flex items-center justify-center gap-2">
+        <span class="icon" style="font-size:19px">save</span> CONFIRMAR E ENCERRAR
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Pagamento PDV -->
+<div id="pay-overlay" style="display:none;position:fixed;inset:0;z-index:300;background:rgba(0,0,0,.6);align-items:center;justify-content:center;padding:1rem;">
+  <div class="bg-white rounded-3xl p-6 w-full max-w-md shadow-2xl anim-fade">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.25rem;">
+      <h3 class="text-xl font-black">Cobrar Pedido</h3>
+      <button onclick="closePay()" class="w-9 h-9 bg-gray-100 rounded-full flex items-center justify-center"><span class="icon" style="font-size:19px">close</span></button>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:1rem;">
+      <div class="bg-gray-50 rounded-2xl p-4 text-center border border-gray-200">
+        <p style="font-size:11px;" class="text-gray-400 font-bold uppercase tracking-widest mb-1">Total a Cobrar</p>
+        <p id="pay-total-disp" class="text-4xl font-black text-primary">R$ 0,00</p>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:.5rem;">
+        <label style="font-size:10px;" class="font-black text-gray-400 uppercase tracking-widest">Forma de Pagamento</label>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:.5rem;" id="pay-methods">
+          <button onclick="selectPayMethod('Cartão de Crédito')" data-pm="Cartão de Crédito" class="pay-m flex items-center gap-2 p-3 bg-gray-50 border-2 border-gray-200 rounded-xl text-sm font-bold hover:border-primary transition-all">
+            <span class="icon text-blue-500" style="font-size:18px">credit_card</span> Crédito
+          </button>
+          <button onclick="selectPayMethod('Cartão de Débito')" data-pm="Cartão de Débito" class="pay-m flex items-center gap-2 p-3 bg-gray-50 border-2 border-gray-200 rounded-xl text-sm font-bold hover:border-primary transition-all">
+            <span class="icon text-green-500" style="font-size:18px">payment</span> Débito
+          </button>
+          <button onclick="selectPayMethod('PIX')" data-pm="PIX" class="pay-m flex items-center gap-2 p-3 bg-gray-50 border-2 border-gray-200 rounded-xl text-sm font-bold hover:border-primary transition-all">
+            <span class="icon text-teal-500" style="font-size:18px">qr_code</span> PIX
+          </button>
+          <button onclick="selectPayMethod('Dinheiro')" data-pm="Dinheiro" class="pay-m flex items-center gap-2 p-3 bg-gray-50 border-2 border-gray-200 rounded-xl text-sm font-bold hover:border-primary transition-all">
+            <span class="icon text-yellow-500" style="font-size:18px">payments</span> Dinheiro
+          </button>
+        </div>
+      </div>
+      <!-- Troco (se dinheiro) -->
+      <div id="pay-change-row" style="display:none;" class="bg-yellow-50 rounded-2xl p-4 border border-yellow-100">
+        <label style="font-size:10px;" class="font-black text-yellow-600 uppercase tracking-widest block mb-2">Valor Recebido (Dinheiro)</label>
+        <input id="pay-received" type="number" placeholder="0,00" step="0.01" class="w-full bg-white rounded-xl p-3 font-black text-xl border-none focus:outline-none focus:ring-2 focus:ring-yellow-400" oninput="calcChange()"/>
+        <p id="pay-change" class="text-sm font-black text-yellow-700 mt-2"></p>
+      </div>
+      <button onclick="confirmPosPayment()" class="w-full bg-primary text-white font-black py-4 rounded-xl shadow-lg shadow-red-500/20 hover:bg-primary-dark active:scale-95 transition-all flex items-center justify-center gap-2">
+        <span class="icon" style="font-size:19px">check_circle</span> Confirmar Pagamento
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Adicionar Cliente -->
+<div id="add-cust-overlay" style="display:none;position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.55);align-items:center;justify-content:center;padding:1rem;">
+  <div class="bg-white rounded-3xl p-6 w-full max-w-md shadow-2xl anim-fade">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.25rem;">
+      <h3 class="text-xl font-black">Novo Cliente</h3>
+      <button onclick="closeAddCust()" class="w-9 h-9 bg-gray-100 rounded-full flex items-center justify-center"><span class="icon" style="font-size:19px">close</span></button>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:.875rem;">
+      <input id="nc-name" type="text" placeholder="Nome completo *" class="w-full border border-gray-200 rounded-xl p-3.5 text-sm focus:outline-none focus:ring-1 focus:ring-primary"/>
+      <input id="nc-phone" type="tel" placeholder="Telefone / WhatsApp" class="w-full border border-gray-200 rounded-xl p-3.5 text-sm focus:outline-none focus:ring-1 focus:ring-primary"/>
+      <input id="nc-email" type="email" placeholder="E-mail" class="w-full border border-gray-200 rounded-xl p-3.5 text-sm focus:outline-none focus:ring-1 focus:ring-primary"/>
+      <textarea id="nc-obs" rows="2" placeholder="Observações (alergias, preferências...)" class="w-full border border-gray-200 rounded-xl p-3.5 text-sm focus:outline-none focus:ring-1 focus:ring-primary resize-none"></textarea>
+      <button onclick="saveNewCust()" class="w-full bg-primary text-white font-black py-4 rounded-xl shadow-lg shadow-red-500/20 hover:bg-primary-dark active:scale-95 transition-all">Salvar Cliente</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div id="toast" style="position:fixed;top:1rem;left:50%;transform:translateX(-50%);z-index:9999;opacity:0;transition:opacity .3s;pointer-events:none;" class="bg-gray-900 text-white text-sm font-semibold px-5 py-3 rounded-full shadow-xl whitespace-nowrap"></div>
+
+<script src="js/app.js"></script>
+<script>
+// ══════════════════════════════════════════
+// CONFIG
+// ══════════════════════════════════════════
+const PWD = 'cozinha123';
+const REFRESH_MS = 8000;
+const SOUND_URL = 'https://assets.mixkit.co/active_storage/sfx/2869/2869-preview.mp3';
+
+let currentTab = 'kitchen';
+let soundEnabled = true;
+let sbOpen = true;
+let confirmFn = null;
+let txType = 'WITHDRAW';
+let histFilter = 'ALL';
+let prevPending = 0;
+let refreshTimer = null;
+let audio = null;
+let posMode = 'QUICK';
+let posCart = [];
+let posPayMethod = 'Cartão de Crédito';
+
+// Caixa (persistido)
+let cx = JSON.parse(localStorage.getItem('cxSession') || 'null') || {
+  isOpen:false, operator:'', openedAt:null, transactions:[],
+  totals:{CASH:0,PIX:0,CREDIT:0,DEBIT:0,NET:0}
+};
+// Clientes
+let customers = JSON.parse(localStorage.getItem('proCustomers') || '[]');
+
+const SL = {PENDING:'Aguardando',CONFIRMED:'Confirmado',PREPARING:'Em Preparo',READY:'Pronto',DISPATCHED:'Em Entrega',DELIVERED:'Entregue',CANCELLED:'Cancelado'};
+const SC = {PENDING:'background:#fefce8;color:#a16207',CONFIRMED:'background:#eff6ff;color:#1d4ed8',PREPARING:'background:#fff7ed;color:#c2410c',READY:'background:#faf5ff;color:#7c3aed',DISPATCHED:'background:#eef2ff;color:#4338ca',DELIVERED:'background:#f0fdf4;color:#15803d',CANCELLED:'background:#fef2f2;color:#dc2626'};
+
+const KANBAN_COLS = [
+  {id:'new',  label:'NOVOS',   statuses:['PENDING'],              dot:'#facc15', bg:'#fefce8'},
+  {id:'prep', label:'PREPARO', statuses:['PREPARING','CONFIRMED'], dot:'#60a5fa', bg:'#eff6ff'},
+  {id:'rdy',  label:'PRONTO',  statuses:['READY','DISPATCHED'],    dot:'#a78bfa', bg:'#faf5ff'},
+  {id:'done', label:'CONCLUÍDO',statuses:['DELIVERED'],            dot:'#4ade80', bg:'#f0fdf4'},
+];
+
+// ══════════════════════════════════════════
+// LOGIN / LOGOUT
+// ══════════════════════════════════════════
+function doLogin(){
+  if(document.getElementById('login-pwd').value===PWD){
+    document.getElementById('login-screen').style.display='none';
+    document.getElementById('main').style.display='block';
+    try{audio=new Audio(SOUND_URL);}catch(e){}
+    loadOrders(); startRefresh(); renderCash(); renderCustomers();
+  } else {
+    showToast('❌ Senha incorreta!');
+    document.getElementById('login-pwd').value='';
+  }
+}
+function doLogout(){
+  stopRefresh();
+  document.getElementById('main').style.display='none';
+  document.getElementById('login-screen').style.display='flex';
+  document.getElementById('login-pwd').value='';
+}
+
+// ══════════════════════════════════════════
+// SIDEBAR
+// ══════════════════════════════════════════
+function toggleSb(){
+  sbOpen=!sbOpen;
+  const sb=document.getElementById('sidebar');
+  document.getElementById('sb-icon').textContent=sbOpen?'chevron_left':'chevron_right';
+  sbOpen?sb.classList.remove('sidebar-collapsed'):sb.classList.add('sidebar-collapsed');
+  sb.style.width=sbOpen?'15rem':'4.5rem';
+}
+
+// ══════════════════════════════════════════
+// TABS
+// ══════════════════════════════════════════
+const TAB_CFG={
+  kitchen:{icon:'soup_kitchen',title:'Cozinha',search:true},
+  delivery:{icon:'two_wheeler',title:'Delivery',search:true},
+  cash:{icon:'account_balance_wallet',title:'Caixa',search:false},
+  customers:{icon:'group',title:'Clientes',search:false},
+  history:{icon:'history',title:'Histórico',search:false},
+};
+
+function setTab(tab){
+  currentTab=tab;
+  document.querySelectorAll('.tab-pane').forEach(el=>{el.classList.remove('active');});
+  document.getElementById('tab-'+tab).classList.add('active');
+  document.querySelectorAll('.nav-btn').forEach(b=>{
+    b.classList.remove('bg-primary','text-white','shadow-lg','shadow-red-500/20');
+    b.classList.add('text-gray-500','hover:bg-red-50','hover:text-primary');
+  });
+  const nb=document.getElementById('nav-'+tab);
+  nb.classList.remove('text-gray-500','hover:bg-red-50','hover:text-primary');
+  nb.classList.add('bg-primary','text-white','shadow-lg','shadow-red-500/20');
+  const cfg=TAB_CFG[tab];
+  document.getElementById('tb-icon').textContent=cfg.icon;
+  document.getElementById('tb-title').textContent=cfg.title;
+  document.getElementById('search-wrap').style.display=cfg.search?'block':'none';
+  if(tab==='kitchen'||tab==='delivery') renderKanban();
+  if(tab==='cash') renderCash();
+  if(tab==='customers') renderCustomers();
+  if(tab==='history') renderHistory();
+}
+
+// ══════════════════════════════════════════
+// SOUND
+// ══════════════════════════════════════════
+function toggleSound(){
+  soundEnabled=!soundEnabled;
+  document.getElementById('sound-icon').textContent=soundEnabled?'volume_up':'volume_off';
+  showToast(soundEnabled?'🔔 Som ativado':'🔕 Som desativado');
+}
+function playSound(){ if(soundEnabled&&audio){audio.currentTime=0;audio.play().catch(()=>{});} }
+
+// ══════════════════════════════════════════
+// PEDIDOS
+// ══════════════════════════════════════════
+function getOrders_(){
+  try{
+    if(typeof getOrders==='function') return getOrders();
+    return JSON.parse(localStorage.getItem('myOrders')||'[]');
+  }catch(e){return [];}
+}
+function saveOrders_(orders){
+  try{
+    if(typeof saveOrders==='function'){saveOrders(orders);return;}
+    localStorage.setItem('myOrders',JSON.stringify(orders));
+  }catch(e){}
+}
+function normStatus(s){
+  const m={'aguardando':'PENDING','em preparo':'PREPARING','pronto':'READY','saiu para entrega':'DISPATCHED','entregue':'DELIVERED','cancelado':'CANCELLED'};
+  return m[s?.toLowerCase()]||s?.toUpperCase()||'PENDING';
+}
+
+function loadOrders(){
+  const raw=getOrders_();
+  const orders=raw.map(o=>({...o,status:normStatus(o.status)}));
+  const pending=orders.filter(o=>o.status==='PENDING').length;
+  if(pending>prevPending){playSound();showToast(`🔔 ${pending-prevPending} novo(s) pedido(s)!`);}
+  prevPending=pending;
+  updateMetrics(orders);
+  document.getElementById('tb-update').textContent='Atualizado '+new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+  if(currentTab==='kitchen'||currentTab==='delivery') renderKanban();
+  if(currentTab==='history') renderHistory();
+}
+
+function updateOrderStatus(id,st){
+  const orders=getOrders_();
+  const idx=orders.findIndex(o=>o.id===id);
+  if(idx===-1)return;
+  orders[idx].status=st;
+  if(st==='DELIVERED'){
+    orders[idx].deliveredAt=new Date().toISOString();
+    if(cx.isOpen) regCxTx('SALE', orders[idx].paymentMethod||'Dinheiro', orders[idx].total||0, `Venda #${orders[idx].id?.slice(-4)}`);
+  }
+  saveOrders_(orders);
+  loadOrders();
+  showToast('✅ Status atualizado!');
+}
+
+function updateMetrics(orders){
+  document.getElementById('m-pending').textContent=orders.filter(o=>o.status==='PENDING').length;
+  document.getElementById('m-prep').textContent=orders.filter(o=>['PREPARING','CONFIRMED'].includes(o.status)).length;
+  document.getElementById('m-done').textContent=orders.filter(o=>o.status==='DELIVERED').length;
+}
+
+function getElapsed(ts){ if(!ts)return 0; return Math.floor((Date.now()-new Date(ts).getTime())/60000); }
+
+// ══════════════════════════════════════════
+// KANBAN
+// ══════════════════════════════════════════
+function renderKanban(){
+  const boardId=currentTab==='kitchen'?'kanban-kitchen':'kanban-delivery';
+  const board=document.getElementById(boardId);
+  if(!board)return;
+  const all=getOrders_().map(o=>({...o,status:normStatus(o.status)}));
+  const search=(document.getElementById('search-input')?.value||'').toLowerCase();
+  const orders=all.filter(o=>{
+    if(o.status==='CANCELLED')return false;
+    if(search&&!o.id?.toLowerCase().includes(search)&&!o.customerName?.toLowerCase().includes(search))return false;
+    return true;
+  });
+  board.innerHTML='';
+  KANBAN_COLS.forEach(col=>{
+    const items=orders.filter(o=>col.statuses.includes(o.status)).sort((a,b)=>new Date(a.timestamp)-new Date(b.timestamp));
+    const colEl=document.createElement('div');
+    colEl.className='kanban-col';
+    colEl.innerHTML=`
+      <div style="display:flex;align-items:center;gap:.5rem;margin-bottom:.625rem;padding:0 .25rem;">
+        <div style="width:.625rem;height:.625rem;border-radius:50%;background:${col.dot};flex-shrink:0;"></div>
+        <h3 style="font-size:11px;font-weight:900;color:#9ca3af;text-transform:uppercase;letter-spacing:.18em;flex:1;">${col.label}</h3>
+        <span style="background:white;padding:.125rem .5rem;border-radius:.5rem;font-size:10px;font-weight:700;color:#6b7280;border:1px solid #f3f4f6;">${items.length}</span>
+      </div>
+      <div class="kanban-col-body no-scrollbar" style="background:${col.bg};border-radius:1rem;padding:.75rem;border:1px solid rgba(0,0,0,.06);display:flex;flex-direction:column;gap:.75rem;">
+        ${items.length===0?`<div style="display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;opacity:.3;padding:2rem 0;"><span class="icon" style="font-size:32px;color:#9ca3af;">inbox</span><p style="font-size:10px;font-weight:900;text-transform:uppercase;letter-spacing:.15em;color:#9ca3af;margin-top:.5rem;">Vazio</p></div>`:items.map(o=>orderCard(o)).join('')}
+      </div>`;
+    board.appendChild(colEl);
+  });
+}
+
+function orderCard(o){
+  const elapsed=getElapsed(o.timestamp);
+  const isCrit=elapsed>=60, isWarn=elapsed>=35&&elapsed<60;
+  const timerCls=isCrit?'background:#fef2f2;color:#dc2626':isWarn?'background:#fefce8;color:#a16207':'background:#f3f4f6;color:#6b7280';
+  const border=isCrit?'box-shadow:0 0 0 2px #EA1D2C,0 0 14px rgba(234,29,44,.35);':'border:2px solid transparent;';
+  const items=(o.items||[]).map(i=>`<div style="display:flex;justify-content:space-between;font-size:12px;"><span style="font-weight:600;color:#374151;">${i.quantity}x ${i.name}</span><span style="color:#9ca3af;">R$ ${((i.price||0)*(i.quantity||1)).toFixed(2)}</span></div>`).join('');
+  const badge=o.isDelivery||o.origin==='DELIVERY'
+    ?'<span style="background:#dbeafe;color:#1d4ed8;font-size:9px;font-weight:900;padding:.125rem .5rem;border-radius:9999px;">Delivery</span>'
+    :'<span style="background:#ffedd5;color:#c2410c;font-size:9px;font-weight:900;padding:.125rem .5rem;border-radius:9999px;">Local</span>';
+  return `
+    <div onclick="openDetail('${o.id}')" style="background:white;border-radius:1rem;${border}padding:1rem;cursor:pointer;display:flex;flex-direction:column;gap:.75rem;transition:box-shadow .2s;" class="hover:shadow-lg anim-fade">
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;">
+        <div style="display:flex;align-items:center;gap:.5rem;">
+          <span style="font-weight:900;font-size:1rem;color:#111827;line-height:1;">#${(o.id||'').slice(-4)}</span>${badge}
+        </div>
+        <div style="display:flex;align-items:center;gap:.25rem;padding:.125rem .5rem;border-radius:.5rem;font-size:10px;font-weight:900;${timerCls}">
+          <span class="icon" style="font-size:11px;">schedule</span>${elapsed}min
+        </div>
+      </div>
+      <div>
+        <p style="font-weight:700;font-size:.875rem;color:#1f2937;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${o.customerName||'Cliente'}</p>
+        ${o.address?`<p style="font-size:12px;color:#9ca3af;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${o.address}</p>`:''}
+      </div>
+      <div style="background:#f9fafb;border-radius:.75rem;padding:.75rem;display:flex;flex-direction:column;gap:.375rem;">
+        ${items||'<p style="font-size:12px;color:#9ca3af;">—</p>'}
+        <div style="border-top:1px solid #e5e7eb;margin-top:.375rem;padding-top:.375rem;display:flex;justify-content:space-between;"><span style="font-size:12px;font-weight:700;color:#6b7280;">Total</span><span style="font-size:.875rem;font-weight:900;color:#EA1D2C;">R$ ${(o.total||0).toFixed(2)}</span></div>
+      </div>
+      ${o.notes?`<div style="background:#fffbeb;border:1px solid #fde68a;border-radius:.75rem;padding:.5rem;font-size:12px;color:#92400e;display:flex;gap:.375rem;align-items:flex-start;"><span class="icon" style="font-size:13px;color:#d97706;flex-shrink:0;">sticky_note_2</span>${o.notes}</div>`:''}
+      <div onclick="event.stopPropagation()" style="border-top:1px dashed #e5e7eb;padding-top:.625rem;">${renderCtrl(o)}</div>
+    </div>`;
+}
+
+function renderCtrl(o){
+  const id=o.id;
+  switch(o.status){
+    case 'PENDING': return `<div style="display:flex;gap:.5rem;"><button onclick="openConfirm('${id}','REJECT')" style="flex:1;padding:.5rem;border:1px solid #fecaca;color:#ef4444;border-radius:.75rem;font-weight:900;font-size:10px;text-transform:uppercase;cursor:pointer;background:white;" onmouseover="this.style.background='#fef2f2'" onmouseout="this.style.background='white'">Rejeitar</button><button onclick="updateOrderStatus('${id}','PREPARING')" style="flex:2;padding:.5rem;background:#22c55e;color:white;border-radius:.75rem;font-weight:900;font-size:10px;text-transform:uppercase;cursor:pointer;border:none;" onmouseover="this.style.background='#16a34a'" onmouseout="this.style.background='#22c55e'">✓ Aceitar</button></div>`;
+    case 'CONFIRMED': case 'PREPARING': return `<div style="display:flex;gap:.5rem;"><button onclick="openConfirm('${id}','CANCEL')" style="flex:1;padding:.5rem;border:1px solid #fecaca;color:#ef4444;border-radius:.75rem;font-weight:900;font-size:10px;text-transform:uppercase;cursor:pointer;background:white;" onmouseover="this.style.background='#fef2f2'" onmouseout="this.style.background='white'">Cancelar</button><button onclick="updateOrderStatus('${id}','READY')" style="flex:2;padding:.5rem;background:#8b5cf6;color:white;border-radius:.75rem;font-weight:900;font-size:10px;text-transform:uppercase;cursor:pointer;border:none;" onmouseover="this.style.background='#7c3aed'" onmouseout="this.style.background='#8b5cf6'">🍽️ Pronto!</button></div>`;
+    case 'READY': return `<div style="display:flex;gap:.5rem;"><button onclick="openConfirm('${id}','CANCEL')" style="flex:1;padding:.5rem;border:1px solid #fecaca;color:#ef4444;border-radius:.75rem;font-weight:900;font-size:10px;text-transform:uppercase;cursor:pointer;background:white;" onmouseover="this.style.background='#fef2f2'" onmouseout="this.style.background='white'">Cancelar</button><button onclick="updateOrderStatus('${id}','DELIVERED')" style="flex:2;padding:.5rem;background:#16a34a;color:white;border-radius:.75rem;font-weight:900;font-size:10px;text-transform:uppercase;cursor:pointer;border:none;" onmouseover="this.style.background='#15803d'" onmouseout="this.style.background='#16a34a'">🛵 Concluir</button></div>`;
+    case 'DISPATCHED': return `<div style="display:flex;gap:.5rem;"><button onclick="openConfirm('${id}','CANCEL')" style="flex:1;padding:.5rem;border:1px solid #fecaca;color:#ef4444;border-radius:.75rem;font-weight:900;font-size:10px;text-transform:uppercase;cursor:pointer;background:white;" onmouseover="this.style.background='#fef2f2'" onmouseout="this.style.background='white'">Cancelar</button><button onclick="updateOrderStatus('${id}','DELIVERED')" style="flex:2;padding:.5rem;background:#16a34a;color:white;border-radius:.75rem;font-weight:900;font-size:10px;text-transform:uppercase;cursor:pointer;border:none;" onmouseover="this.style.background='#15803d'" onmouseout="this.style.background='#16a34a'">✅ Entregue</button></div>`;
+    case 'DELIVERED': return `<div style="text-align:center;font-size:12px;font-weight:900;color:#16a34a;display:flex;align-items:center;justify-content:center;gap:.25rem;"><span class="icon" style="font-size:15px;color:#16a34a;">check_circle</span> Concluído</div>`;
+    default: return '';
+  }
+}
+
+// ══════════════════════════════════════════
+// DETALHE DO PEDIDO
+// ══════════════════════════════════════════
+function openDetail(id){
+  const o=getOrders_().map(x=>({...x,status:normStatus(x.status)})).find(x=>x.id===id);
+  if(!o)return;
+  const elapsed=getElapsed(o.timestamp);
+  const items=(o.items||[]).map(i=>`<div style="display:flex;justify-content:space-between;align-items:center;padding:.5rem 0;border-bottom:1px solid #f9fafb;"><span style="font-weight:600;font-size:.875rem;">${i.quantity}x ${i.name}</span><span style="font-weight:700;font-size:.875rem;color:#EA1D2C;">R$ ${((i.price||0)*(i.quantity||1)).toFixed(2)}</span></div>`).join('');
+  document.getElementById('detail-body').innerHTML=`
+    <div style="display:flex;align-items:center;justify-content:space-between;">
+      <div><p style="font-size:12px;color:#9ca3af;font-family:monospace;">#${o.id}</p><p style="font-weight:900;font-size:1.25rem;margin-top:.125rem;">${o.customerName||'Cliente'}</p></div>
+      <span style="padding:.25rem .75rem;border-radius:9999px;font-size:10px;font-weight:700;${SC[o.status]||''}">${SL[o.status]||o.status}</span>
+    </div>
+    ${o.address?`<div style="background:#f9fafb;border-radius:.75rem;padding:.75rem;"><p style="font-size:10px;color:#9ca3af;font-weight:700;text-transform:uppercase;letter-spacing:.05em;margin-bottom:.25rem;">Endereço</p><p style="font-size:.875rem;font-weight:600;">${o.address}</p></div>`:''}
+    ${o.paymentMethod?`<div style="display:flex;align-items:center;gap:.5rem;font-size:.875rem;color:#6b7280;"><span class="icon" style="font-size:17px;">payments</span>${o.paymentMethod}</div>`:''}
+    <div style="background:#f9fafb;border-radius:.75rem;padding:1rem;">
+      <p style="font-size:10px;color:#9ca3af;font-weight:700;text-transform:uppercase;letter-spacing:.05em;margin-bottom:.75rem;">Itens</p>
+      ${items}
+      <div style="display:flex;justify-content:space-between;align-items:center;padding-top:.75rem;border-top:1px solid #e5e7eb;margin-top:.5rem;">
+        <span style="font-weight:700;">Total</span><span style="font-weight:900;font-size:1.25rem;color:#EA1D2C;">R$ ${(o.total||0).toFixed(2)}</span>
+      </div>
+    </div>
+    ${o.notes?`<div style="background:#fffbeb;border:1px solid #fde68a;border-radius:.75rem;padding:.75rem;"><p style="font-size:10px;color:#d97706;font-weight:700;text-transform:uppercase;margin-bottom:.25rem;">Observações</p><p style="font-size:.875rem;color:#92400e;">${o.notes}</p></div>`:''}
+    <div style="font-size:12px;color:#9ca3af;display:flex;align-items:center;gap:.375rem;"><span class="icon" style="font-size:13px;">schedule</span>${elapsed} min desde o pedido</div>
+    <div onclick="event.stopPropagation()">${renderCtrl(o)}</div>`;
+  document.getElementById('detail-overlay').style.display='block';
+  document.getElementById('detail-modal').style.display='block';
+}
+function closeDetail(){
+  document.getElementById('detail-overlay').style.display='none';
+  document.getElementById('detail-modal').style.display='none';
+}
+
+// ══════════════════════════════════════════
+// CONFIRMAÇÃO
+// ══════════════════════════════════════════
+function openConfirm(id,type){
+  closeDetail();
+  document.getElementById('confirm-title').textContent=type==='REJECT'?'Rejeitar este pedido?':'Cancelar este pedido?';
+  confirmFn=()=>{updateOrderStatus(id,'CANCELLED');closeConfirm();};
+  const ov=document.getElementById('confirm-overlay');
+  ov.style.display='flex';
+}
+function closeConfirm(){document.getElementById('confirm-overlay').style.display='none';confirmFn=null;}
+function execConfirm(){if(confirmFn)confirmFn();}
+
+// ══════════════════════════════════════════
+// CAIXA
+// ══════════════════════════════════════════
+function saveCx(){localStorage.setItem('cxSession',JSON.stringify(cx));}
+
+function openCashier(){
+  const op=document.getElementById('cash-op').value;
+  const init=parseFloat(document.getElementById('cash-init').value)||0;
+  if(!op){showToast('⚠️ Selecione o operador!');return;}
+  cx={isOpen:true,operator:op,openedAt:new Date().toISOString(),transactions:[],totals:{CASH:init,PIX:0,CREDIT:0,DEBIT:0,NET:init}};
+  saveCx(); renderCash(); showToast('✅ Caixa aberto!');
+}
+
+function regCxTx(type,method,amount,desc){
+  if(!cx.isOpen)return;
+  const t={id:Date.now().toString(),type,method,amount,desc,time:new Date().toISOString(),op:cx.operator};
+  cx.transactions.push(t);
+  const m=method?.toLowerCase();
+  if(type==='SALE'||type==='DEPOSIT'){
+    if(m?.includes('pix')) cx.totals.PIX+=amount;
+    else if(m?.includes('cré')||m?.includes('cre')) cx.totals.CREDIT+=amount;
+    else if(m?.includes('déb')||m?.includes('deb')) cx.totals.DEBIT+=amount;
+    else cx.totals.CASH+=amount;
+    cx.totals.NET+=amount;
+  } else if(type==='WITHDRAW'){
+    cx.totals.CASH-=amount; cx.totals.NET-=amount;
+  }
+  saveCx(); renderCash();
+}
+
+function renderCash(){
+  const open=cx.isOpen;
+  document.getElementById('cash-closed').style.display=open?'none':'flex';
+  document.getElementById('cash-open').style.display=open?'flex':'none';
+  if(!open)return;
+  const t=cx.totals;
+  document.getElementById('cash-balance').textContent=`R$ ${(t.NET||0).toFixed(2)}`;
+  document.getElementById('c-pix').textContent=`R$ ${(t.PIX||0).toFixed(2)}`;
+  document.getElementById('c-cash').textContent=`R$ ${(t.CASH||0).toFixed(2)}`;
+  document.getElementById('c-credit').textContent=`R$ ${(t.CREDIT||0).toFixed(2)}`;
+  document.getElementById('c-debit').textContent=`R$ ${(t.DEBIT||0).toFixed(2)}`;
+  document.getElementById('cash-op-label').textContent='Operador: '+cx.operator;
+  if(cx.openedAt) document.getElementById('cash-opened-at').textContent='Abertura: '+new Date(cx.openedAt).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+  const tbody=document.getElementById('cash-history');
+  const txs=[...cx.transactions].reverse();
+  tbody.innerHTML=txs.length===0?`<tr><td colspan="4" style="text-align:center;padding:2rem;color:#d1d5db;font-size:.875rem;">Nenhuma movimentação.</td></tr>`:
+    txs.map(tx=>`<tr style="border-bottom:1px solid #f9fafb;">
+      <td style="padding:.75rem 1.25rem;">
+        <div style="display:flex;align-items:center;gap:.5rem;">
+          <div style="width:1.75rem;height:1.75rem;border-radius:.5rem;display:flex;align-items:center;justify-content:center;background:${tx.type==='WITHDRAW'?'#fef2f2':'#f0fdf4'}">
+            <span class="icon" style="font-size:13px;color:${tx.type==='WITHDRAW'?'#ef4444':'#22c55e'};">${tx.type==='WITHDRAW'?'arrow_downward':'arrow_upward'}</span>
+          </div>
+          <span style="font-size:12px;font-weight:900;color:#111827;">${new Date(tx.time).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}</span>
+        </div>
+      </td>
+      <td style="padding:.75rem 1.25rem;"><p style="font-size:.875rem;font-weight:600;color:#1f2937;">${tx.desc||'—'}</p><p style="font-size:10px;color:#9ca3af;">${tx.op||''}</p></td>
+      <td style="padding:.75rem 1.25rem;"><span style="font-size:10px;background:#f3f4f6;color:#4b5563;padding:.125rem .5rem;border-radius:.5rem;font-weight:700;">${tx.method||'—'}</span></td>
+      <td style="padding:.75rem 1.25rem;text-align:right;font-weight:900;font-size:.875rem;color:${tx.type==='WITHDRAW'?'#ef4444':'#111827'}">${tx.type==='WITHDRAW'?'-':'+'}R$ ${(tx.amount||0).toFixed(2)}</td>
+    </tr>`).join('');
+}
+
+function openWithdraw(){txType='WITHDRAW';document.getElementById('tx-title').textContent='Sangria';document.getElementById('tx-amount').value='';document.getElementById('tx-reason').value='';document.getElementById('tx-overlay').style.display='flex';}
+function openDeposit(){txType='DEPOSIT';document.getElementById('tx-title').textContent='Suprimento';document.getElementById('tx-amount').value='';document.getElementById('tx-reason').value='';document.getElementById('tx-overlay').style.display='flex';}
+function closeTx(){document.getElementById('tx-overlay').style.display='none';}
+function confirmTx(){
+  const amt=parseFloat(document.getElementById('tx-amount').value)||0;
+  const reason=document.getElementById('tx-reason').value||'—';
+  const method=document.getElementById('tx-method').value;
+  if(amt<=0){showToast('⚠️ Informe um valor!');return;}
+  regCxTx(txType,method,amt,txType==='WITHDRAW'?`Sangria - ${reason}`:`Suprimento - ${reason}`);
+  closeTx(); showToast(txType==='WITHDRAW'?'💸 Sangria registrada!':'💰 Suprimento registrado!');
+}
+
+function openCloseCashier(){
+  document.getElementById('cx-withdrawal').value='';document.getElementById('cx-real').value='';
+  document.getElementById('cx-diff').style.display='none'; updateCxCalc();
+  document.getElementById('close-cx-overlay').style.display='flex';
+}
+function closeCloseCx(){document.getElementById('close-cx-overlay').style.display='none';}
+function updateCxCalc(){
+  const w=parseFloat(document.getElementById('cx-withdrawal').value)||0;
+  const exp=Math.max(0,(cx.totals.NET||0)-w);
+  document.getElementById('cx-expected').textContent=`R$ ${exp.toFixed(2)}`;
+  const real=parseFloat(document.getElementById('cx-real').value)||0;
+  if(!real){document.getElementById('cx-diff').style.display='none';return;}
+  const diff=real-exp;
+  const isShort=diff<-.01,isSurp=diff>.01;
+  const card=document.getElementById('cx-diff');
+  card.style.display='flex';
+  card.className='rounded-2xl p-4 border-2 flex items-center gap-3 '+(isShort?'bg-red-50 border-red-200 text-red-600':isSurp?'bg-green-50 border-green-200 text-green-600':'bg-gray-50 border-gray-200 text-gray-600');
+  card.innerHTML=`<span class="icon" style="font-size:22px;">${isShort?'warning':'check_circle'}</span><div><p style="font-size:10px;font-weight:900;text-transform:uppercase;letter-spacing:.05em;">${isShort?'Quebra (Falta)':isSurp?'Sobra':'Caixa Batido ✓'}</p><p style="font-size:1.125rem;font-weight:900;">R$ ${Math.abs(diff).toFixed(2)}</p></div>`;
+}
+function confirmCloseCx(){
+  if(!document.getElementById('cx-real').value){showToast('⚠️ Informe o valor real!');return;}
+  cx.isOpen=false; cx.closedAt=new Date().toISOString(); saveCx();
+  cx={isOpen:false,operator:'',openedAt:null,transactions:[],totals:{CASH:0,PIX:0,CREDIT:0,DEBIT:0,NET:0}};
+  saveCx(); closeCloseCx(); renderCash(); showToast('✅ Caixa fechado!');
+}
+
+// ══════════════════════════════════════════
+// PDV
+// ══════════════════════════════════════════
+function openPDV(){
+  if(!cx.isOpen){showToast('⚠️ Abra o caixa primeiro!');return;}
+  posCart=[];
+  document.getElementById('pdv-panel').classList.add('open');
+  setPosMode('QUICK'); renderPosGrid(); renderPosCart();
+}
+function closePDV(){document.getElementById('pdv-panel').classList.remove('open');}
+
+function setPosMode(m){
+  posMode=m;
+  document.querySelectorAll('.pos-mode-btn').forEach(b=>{
+    b.classList.remove('bg-white','text-primary','shadow-sm');b.classList.add('text-gray-400');
+  });
+  const btn=document.getElementById('pos-'+m.toLowerCase());
+  if(btn){btn.classList.remove('text-gray-400');btn.classList.add('bg-white','text-primary','shadow-sm');}
+  document.getElementById('pdv-delivery-fields').style.display=m==='DELIVERY'?'block':'none';
+  document.getElementById('pdv-fee-row').style.display=m==='DELIVERY'?'flex':'none';
+  updatePosTotal();
+}
+
+function renderPosGrid(){
+  const products=typeof getProducts==='function'?getProducts():JSON.parse(localStorage.getItem('products')||'[]');
+  const search=(document.getElementById('pdv-search')?.value||'').toLowerCase();
+  const cats=['Todos',...new Set(products.map(p=>p.category).filter(Boolean))];
+  const catsEl=document.getElementById('pdv-cats');
+  const activeCat=catsEl.dataset.active||'Todos';
+  catsEl.innerHTML=cats.map(c=>`<button onclick="setPdvCat('${c}')" data-cat="${c}" class="px-4 py-1.5 rounded-xl font-bold text-xs whitespace-nowrap transition-all ${c===activeCat?'bg-primary text-white shadow-md':'bg-white border border-gray-200 text-gray-500 hover:border-primary'}">${c}</button>`).join('');
+  const filtered=products.filter(p=>{
+    const mc=activeCat==='Todos'||p.category===activeCat;
+    const ms=!search||p.name?.toLowerCase().includes(search)||p.description?.toLowerCase().includes(search);
+    return mc&&ms&&p.available!==false;
+  });
+  const grid=document.getElementById('pdv-grid');
+  if(filtered.length===0){grid.innerHTML='<div style="text-align:center;padding:3rem;color:#9ca3af;"><span class="icon" style="font-size:40px;display:block;margin-bottom:.5rem;">search_off</span><p class="text-sm font-medium">Nenhum produto.</p></div>';return;}
+  grid.innerHTML=`<div style="display:flex;flex-direction:column;gap:.75rem;">${filtered.map(p=>`
+    <div onclick="addToPos(${JSON.stringify(p).replace(/"/g,'&quot;')})" style="display:flex;align-items:center;justify-content:space-between;gap:1rem;background:white;border-radius:1rem;padding:.875rem 1rem;border:1px solid #f3f4f6;cursor:pointer;transition:box-shadow .2s;" class="hover:shadow-md">
+      <div style="display:flex;align-items:center;gap:.875rem;flex:1;min-width:0;">
+        <div style="width:3.5rem;height:3.5rem;border-radius:.75rem;background:#f3f4f6;flex-shrink:0;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:1.5rem;">
+          ${p.imageUrl?`<img src="${p.imageUrl}" style="width:100%;height:100%;object-fit:cover;"/>`:getCatEmoji(p.category)}
+        </div>
+        <div style="min-width:0;">
+          <p style="font-weight:700;font-size:.875rem;color:#111827;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${p.name}</p>
+          <p style="font-size:12px;color:#9ca3af;margin-top:.125rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${p.description||''}</p>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:.75rem;flex-shrink:0;">
+        <span style="font-weight:900;color:#EA1D2C;font-size:.875rem;">R$ ${(p.price||0).toFixed(2)}</span>
+        <div style="width:2rem;height:2rem;background:#EA1D2C;border-radius:50%;display:flex;align-items:center;justify-content:center;color:white;font-weight:900;font-size:1.25rem;line-height:1;">+</div>
+      </div>
+    </div>`).join('')}</div>`;
+}
+function setPdvCat(cat){document.getElementById('pdv-cats').dataset.active=cat;renderPosGrid();}
+function getCatEmoji(c){return{Lanches:'🍔',Bebidas:'🥤',Sobremesas:'🍰',Pizzas:'🍕',Salgados:'🥐'}[c]||'🍴';}
+
+function addToPos(p){
+  const ex=posCart.find(i=>i.id===p.id);
+  if(ex)ex.quantity++;
+  else posCart.push({...p,quantity:1});
+  renderPosCart(); showToast(`✅ ${p.name} adicionado!`);
+}
+function updatePosQty(id,d){
+  const i=posCart.find(x=>x.id===id);
+  if(!i)return;
+  i.quantity+=d;
+  if(i.quantity<=0)posCart=posCart.filter(x=>x.id!==id);
+  renderPosCart();
+}
+function clearPosCart(){posCart=[];renderPosCart();}
+
+function renderPosCart(){
+  const list=document.getElementById('pdv-cart-items');
+  const empty=document.getElementById('pdv-cart-empty');
+  if(posCart.length===0){list.style.display='none';empty.style.display='flex';}
+  else{
+    list.style.display='flex';empty.style.display='none';
+    list.innerHTML=posCart.map(i=>`
+      <div style="display:flex;gap:.75rem;padding:.75rem;background:#f9fafb;border-radius:.875rem;align-items:center;">
+        <div style="width:2.5rem;height:2.5rem;border-radius:.5rem;background:#e5e7eb;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:1.125rem;">${getCatEmoji(i.category)}</div>
+        <div style="flex:1;min-width:0;">
+          <p style="font-weight:700;font-size:.8125rem;color:#111827;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${i.name}</p>
+          <p style="font-size:12px;color:#EA1D2C;font-weight:900;">R$ ${(i.price||0).toFixed(2)}</p>
+        </div>
+        <div style="display:flex;align-items:center;gap:.5rem;background:white;border-radius:.625rem;padding:.25rem .5rem;border:1px solid #e5e7eb;">
+          <button onclick="updatePosQty('${i.id}',-1)" style="width:1.25rem;height:1.25rem;color:#EA1D2C;font-weight:900;font-size:1rem;line-height:1;border:none;background:none;cursor:pointer;">−</button>
+          <span style="font-weight:700;font-size:.8125rem;width:1rem;text-align:center;">${i.quantity}</span>
+          <button onclick="updatePosQty('${i.id}',1)" style="width:1.25rem;height:1.25rem;color:#EA1D2C;font-weight:900;font-size:1rem;line-height:1;border:none;background:none;cursor:pointer;">+</button>
+        </div>
+      </div>`).join('');
+  }
+  updatePosTotal();
+}
+
+function getPosSubtotal(){return posCart.reduce((s,i)=>s+(i.price||0)*(i.quantity||1),0);}
+function getPosFee(){return posMode==='DELIVERY'?5:0;}
+function getPosTotal(){return getPosSubtotal()+getPosFee();}
+function updatePosTotal(){
+  document.getElementById('pdv-subtotal').textContent=`R$ ${getPosSubtotal().toFixed(2)}`;
+  document.getElementById('pdv-total').textContent=`R$ ${getPosTotal().toFixed(2)}`;
+}
+
+function openPosPayment(){
+  if(posCart.length===0){showToast('⚠️ Carrinho vazio!');return;}
+  document.getElementById('pay-total-disp').textContent=`R$ ${getPosTotal().toFixed(2)}`;
+  selectPayMethod('Cartão de Crédito');
+  document.getElementById('pay-received').value='';
+  document.getElementById('pay-change').textContent='';
+  document.getElementById('pay-overlay').style.display='flex';
+}
+function closePay(){document.getElementById('pay-overlay').style.display='none';}
+
+function selectPayMethod(m){
+  posPayMethod=m;
+  document.querySelectorAll('.pay-m').forEach(b=>{
+    const isS=b.dataset.pm===m;
+    b.style.borderColor=isS?'#EA1D2C':'#e5e7eb';
+    b.style.background=isS?'#fef2f2':'#f9fafb';
+  });
+  document.getElementById('pay-change-row').style.display=m==='Dinheiro'?'block':'none';
+}
+function calcChange(){
+  const rec=parseFloat(document.getElementById('pay-received').value)||0;
+  const total=getPosTotal();
+  const change=rec-total;
+  document.getElementById('pay-change').textContent=rec>0?`Troco: R$ ${Math.max(0,change).toFixed(2)}`:'';
+}
+
+function confirmPosPayment(){
+  const total=getPosTotal();
+  const name=posMode==='DELIVERY'?document.getElementById('pdv-cname').value:'Balcão';
+  const addr=posMode==='DELIVERY'?document.getElementById('pdv-caddr').value:'';
+  const code=String(Math.floor(100000+Math.random()*900000));
+  const order={
+    id:'POS-'+Date.now(),code,
+    customerName:name||'Balcão',address:addr,
+    paymentMethod:posPayMethod,items:[...posCart],
+    subtotal:getPosSubtotal(),deliveryFee:getPosFee(),total:total,
+    status:'DELIVERED',isDelivery:posMode==='DELIVERY',
+    origin:posMode==='DELIVERY'?'DELIVERY':'BALCAO',
+    timestamp:new Date().toISOString(),deliveredAt:new Date().toISOString()
+  };
+  // Registrar venda no caixa
+  regCxTx('SALE',posPayMethod,total,`Venda PDV #${order.id.slice(-4)} - ${name||'Balcão'}`);
+  // Salvar pedido
+  const orders=getOrders_();
+  orders.unshift(order);
+  saveOrders_(orders);
+  posCart=[];
+  renderPosCart();
+  closePay();
+  showToast('✅ Venda registrada!');
+  updateMetrics(getOrders_().map(o=>({...o,status:normStatus(o.status)})));
+}
+
+// ══════════════════════════════════════════
+// CLIENTES
+// ══════════════════════════════════════════
+function renderCustomers(){
+  customers=JSON.parse(localStorage.getItem('proCustomers')||'[]');
+  const s=(document.getElementById('cust-search')?.value||'').toLowerCase();
+  const fl=customers.filter(c=>!s||c.name?.toLowerCase().includes(s)||c.phone?.includes(s));
+  const tb=document.getElementById('cust-body');
+  const em=document.getElementById('cust-empty');
+  if(fl.length===0){tb.innerHTML='';em.style.display='block';return;}
+  em.style.display='none';
+  const orders=getOrders_();
+  tb.innerHTML=fl.map(c=>{
+    const cnt=orders.filter(o=>o.customerName===c.name||o.phone===c.phone).length;
+    return `<tr style="border-bottom:1px solid #f9fafb;">
+      <td style="padding:.875rem 1.25rem;"><div style="display:flex;align-items:center;gap:.75rem;"><div style="width:2.25rem;height:2.25rem;background:#fef2f2;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;color:#EA1D2C;font-size:.875rem;">${(c.name||'?').charAt(0).toUpperCase()}</div><div><p style="font-weight:700;font-size:.875rem;color:#111827;">${c.name||'—'}</p><p style="font-size:12px;color:#9ca3af;">${c.email||''}</p></div></div></td>
+      <td style="padding:.875rem 1.25rem;font-size:.875rem;color:#4b5563;font-weight:500;">${c.phone||'—'}</td>
+      <td style="padding:.875rem 1.25rem;"><span style="background:#fef2f2;color:#EA1D2C;font-size:12px;font-weight:900;padding:.25rem .625rem;border-radius:9999px;">${c.points||0} pts</span></td>
+      <td style="padding:.875rem 1.25rem;font-size:.875rem;font-weight:600;color:#374151;">${cnt}</td>
+      <td style="padding:.875rem 1.25rem;"><button onclick="deleteCust('${c.id}')" style="font-size:12px;color:#ef4444;font-weight:700;padding:.375rem .625rem;border-radius:.5rem;border:none;background:none;cursor:pointer;" onmouseover="this.style.background='#fef2f2'" onmouseout="this.style.background='none'">Remover</button></td>
+    </tr>`;}).join('');
+}
+function openAddCustomer(){['nc-name','nc-phone','nc-email','nc-obs'].forEach(id=>document.getElementById(id).value='');document.getElementById('add-cust-overlay').style.display='flex';}
+function closeAddCust(){document.getElementById('add-cust-overlay').style.display='none';}
+function saveNewCust(){
+  const name=document.getElementById('nc-name').value.trim();
+  if(!name){showToast('⚠️ Nome obrigatório!');return;}
+  customers.push({id:Date.now().toString(),name,phone:document.getElementById('nc-phone').value.trim(),email:document.getElementById('nc-email').value.trim(),observations:document.getElementById('nc-obs').value.trim(),points:0,createdAt:new Date().toISOString()});
+  localStorage.setItem('proCustomers',JSON.stringify(customers));
+  closeAddCust(); renderCustomers(); showToast('✅ Cliente cadastrado!');
+}
+function deleteCust(id){
+  customers=customers.filter(c=>c.id!==id);
+  localStorage.setItem('proCustomers',JSON.stringify(customers));
+  renderCustomers(); showToast('🗑️ Cliente removido.');
+}
+
+// ══════════════════════════════════════════
+// HISTÓRICO
+// ══════════════════════════════════════════
+function setHF(f){
+  histFilter=f;
+  document.querySelectorAll('.hf').forEach(b=>{
+    const a=b.dataset.hf===f;
+    b.className=`hf px-4 py-2 rounded-full text-sm font-bold transition-all ${a?'bg-primary text-white shadow-sm':'bg-white border border-gray-200 text-gray-500'}`;
+  });
+  renderHistory();
+}
+function renderHistory(){
+  const all=getOrders_().map(o=>({...o,status:normStatus(o.status)}));
+  const fl=histFilter==='ALL'?all:all.filter(o=>o.status===histFilter);
+  const sorted=fl.sort((a,b)=>new Date(b.timestamp)-new Date(a.timestamp));
+  const today=new Date().toDateString();
+  const td=all.filter(o=>new Date(o.timestamp).toDateString()===today);
+  document.getElementById('h-count').textContent=td.length;
+  document.getElementById('h-rev').textContent='R$ '+td.filter(o=>o.status==='DELIVERED').reduce((s,o)=>s+(o.total||0),0).toFixed(2);
+  const list=document.getElementById('hist-list');
+  const em=document.getElementById('hist-empty');
+  if(sorted.length===0){list.innerHTML='';em.style.display='block';return;}
+  em.style.display='none';
+  list.innerHTML=sorted.map(o=>`
+    <div style="background:white;border-radius:1rem;padding:1rem;border:1px solid #f3f4f6;display:flex;align-items:flex-start;justify-content:space-between;gap:1rem;" class="anim-fade">
+      <div style="flex:1;min-width:0;">
+        <div style="display:flex;align-items:center;gap:.5rem;margin-bottom:.5rem;flex-wrap:wrap;">
+          <span style="font-size:12px;color:#9ca3af;font-family:monospace;">#${o.id}</span>
+          <span style="padding:.125rem .625rem;border-radius:9999px;font-size:10px;font-weight:700;${SC[o.status]||''}">${SL[o.status]||o.status}</span>
+          <span style="font-size:12px;color:#9ca3af;">${o.timestamp?new Date(o.timestamp).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):''}</span>
+        </div>
+        <p style="font-weight:700;font-size:.875rem;color:#111827;">${o.customerName||'Cliente'}</p>
+        <p style="font-size:12px;color:#9ca3af;margin-top:.125rem;">${(o.items||[]).map(i=>`${i.quantity}x ${i.name}`).join(', ')}</p>
+      </div>
+      <div style="flex-shrink:0;text-align:right;">
+        <p style="font-weight:900;font-size:1rem;color:#EA1D2C;">R$ ${(o.total||0).toFixed(2)}</p>
+        <p style="font-size:12px;color:#9ca3af;">${o.paymentMethod||'—'}</p>
+      </div>
+    </div>`).join('');
+}
+
+// ══════════════════════════════════════════
+// UTILITÁRIOS
+// ══════════════════════════════════════════
+let toastT;
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.style.opacity='1';
+  clearTimeout(toastT);toastT=setTimeout(()=>{t.style.opacity='0';},2500);
+}
+function startRefresh(){stopRefresh();refreshTimer=setInterval(loadOrders,REFRESH_MS);}
+function stopRefresh(){if(refreshTimer)clearInterval(refreshTimer);}
+
+document.addEventListener('DOMContentLoaded',()=>{
+  document.getElementById('login-pwd').focus();
+  window.addEventListener('storage',()=>{loadOrders();});
+});
+</script>
+</body>
+</html>

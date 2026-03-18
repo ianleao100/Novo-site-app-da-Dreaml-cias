@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Painel Admin - DeliveryApp</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div id="login-section" class="login-screen">
+        <div class="login-card">
+            <h2>Acesso Administrativo</h2>
+            <form id="login-form">
+                <div class="form-group">
+                    <input type="password" id="password" class="form-control" placeholder="Senha de acesso" required>
+                </div>
+                <button type="submit" class="btn btn-primary btn-block">Entrar</button>
+                <p style="margin-top: 15px; font-size: 12px; color: #888;">Dica: admin123</p>
+            </form>
+        </div>
+    </div>
+
+    <div id="app-section" class="panel-container" style="display: none;">
+        <div class="sidebar">
+            <div class="sidebar-logo">Admin</div>
+            <ul class="sidebar-menu">
+                <li class="active" data-target="dashboard">Dashboard</li>
+                <li data-target="orders">Todos os Pedidos</li>
+                <li data-target="menu">Cardápio</li>
+                <li><a href="index.html" style="color: inherit;">Sair</a></li>
+            </ul>
+        </div>
+        
+        <div class="panel-content">
+            <!-- Dashboard View -->
+            <div id="view-dashboard" class="admin-view">
+                <h2>Dashboard</h2>
+                <div class="dashboard-cards" style="margin-top: 20px;">
+                    <div class="dash-card">
+                        <h3>Total de Pedidos (Hoje)</h3>
+                        <div class="value" id="metric-total-orders">0</div>
+                    </div>
+                    <div class="dash-card">
+                        <h3>Faturamento (Hoje)</h3>
+                        <div class="value" id="metric-revenue">R$ 0,00</div>
+                    </div>
+                    <div class="dash-card">
+                        <h3>Entregues</h3>
+                        <div class="value" id="metric-delivered" style="color: var(--success);">0</div>
+                    </div>
+                    <div class="dash-card">
+                        <h3>Em Andamento</h3>
+                        <div class="value" id="metric-ongoing" style="color: var(--warning);">0</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Orders View -->
+            <div id="view-orders" class="admin-view" style="display: none;">
+                <h2>Todos os Pedidos</h2>
+                <div style="margin: 20px 0; display: flex; gap: 15px;">
+                    <select id="filter-status" class="form-control" style="width: 200px;">
+                        <option value="todos">Todos os Status</option>
+                        <option value="aguardando">Aguardando</option>
+                        <option value="em preparo">Em Preparo</option>
+                        <option value="pronto">Pronto</option>
+                        <option value="saiu para entrega">Saiu para Entrega</option>
+                        <option value="entregue">Entregue</option>
+                    </select>
+                </div>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Data/Hora</th>
+                                <th>Cliente</th>
+                                <th>Total</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="admin-orders-table">
+                            <!-- Preenchido via JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Menu View -->
+            <div id="view-menu" class="admin-view" style="display: none;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                    <h2>Gerenciar Cardápio</h2>
+                    <button class="btn btn-primary" id="btn-add-product">+ Novo Produto</button>
+                </div>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Nome</th>
+                                <th>Categoria</th>
+                                <th>Preço</th>
+                                <th>Disponível</th>
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody id="admin-menu-table">
+                            <!-- Preenchido via JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Produto -->
+    <div class="modal-overlay" id="product-modal">
+        <div class="modal">
+            <button class="modal-close" id="close-product-modal">&times;</button>
+            <h2 id="product-modal-title" style="margin-bottom: 20px;">Novo Produto</h2>
+            <form id="product-form">
+                <input type="hidden" id="p-id">
+                <div class="form-group">
+                    <label class="form-label">Nome</label>
+                    <input type="text" id="p-name" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Categoria</label>
+                    <select id="p-category" class="form-control" required>
+                        <option value="Lanches">Lanches</option>
+                        <option value="Bebidas">Bebidas</option>
+                        <option value="Sobremesas">Sobremesas</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Descrição</label>
+                    <input type="text" id="p-desc" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Preço (R$)</label>
+                    <input type="number" id="p-price" class="form-control" step="0.01" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">URL da Imagem</label>
+                    <input type="text" id="p-image" class="form-control" required>
+                </div>
+                <div class="form-group" style="display: flex; align-items: center; gap: 10px;">
+                    <input type="checkbox" id="p-available" checked>
+                    <label for="p-available">Disponível para venda</label>
+                </div>
+                <button type="submit" class="btn btn-primary btn-block">Salvar Produto</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="js/app.js"></script>
+    <script src="js/admin.js"></script>
+</body>
+</html>
